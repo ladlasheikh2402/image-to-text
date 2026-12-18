@@ -895,3 +895,95 @@ html[data-theme="dark"] .paper{background:
   repeating-linear-gradient(180deg,var(--card) 0 31px,var(--line) 31px 32px)}
 html[data-theme="dark"] .how-card:hover,html[data-theme="dark"] .bento-card:hover{box-shadow:0 20px 44px -20px rgba(79,70,229,.65)}
 html[data-theme="dark"] .hero-visual .out-copy{background:var(--grad-duo);color:#fff}
+
+/* ══ HERO SCAN CARD — EQUAL PANELS 2026-12-18 (preview) ══
+   Image panel patla / text panel mota fix: grid minmax(0,1fr)
+   dono taraf (min-content ab width nahi kheench sakta), dono
+   panels ki height bhi fixed barabar, rotate/translate khatam.
+   Image = photo frame (strip + corners + printed text), beech
+   mein OCR arrow, text = saaf extracted text. Beam transform
+   se chalta hai, reduced-motion par band. Sirf .hero-visual;
+   left text / function / footer untouched. */
+.hero-visual .scan-body{grid-template-columns:minmax(0,1fr) 46px minmax(0,1fr);gap:8px;padding:20px;align-items:stretch}
+.hero-visual .scan-doc,.hero-visual .scan-out{min-width:0;width:100%;height:322px;padding:16px;border-radius:20px;transform:none;display:flex;flex-direction:column;overflow:hidden}
+.hero-visual .scan-doc{container-type:size;background:linear-gradient(165deg,#EEF2FF,#FFFFFF 72%);border:1.5px solid color-mix(in srgb,var(--indigo) 38%,transparent);box-shadow:0 16px 32px -22px rgba(49,46,129,.55)}
+.hero-visual .scan-out{background:linear-gradient(165deg,#F7FEE7,#EEF2FF 78%);border:1.5px solid color-mix(in srgb,var(--lime) 55%,transparent);box-shadow:0 16px 32px -22px rgba(101,163,13,.55)}
+.hero-visual .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;flex:none}
+.hero-visual .panel-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.hero-visual .tag-img{background:linear-gradient(120deg,var(--indigo),var(--indigo2));color:#fff;box-shadow:0 8px 16px -8px rgba(79,70,229,.8)}
+.hero-visual .tag-txt{background:linear-gradient(120deg,#A3E635,#65A30D);color:#1A2E05;box-shadow:0 8px 16px -8px rgba(101,163,13,.8)}
+.hero-visual .panel-meta{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap}
+.hero-visual .panel-meta i{color:var(--lime-dark)}
+/* Photo frame — dekhtay hi photo/image lagay */
+.hero-visual .photo-frame{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;border:1px solid color-mix(in srgb,var(--indigo) 26%,transparent);border-radius:14px;padding:12px;box-shadow:inset 0 0 0 4px #F5F4FF,0 10px 22px -16px rgba(49,46,129,.5)}
+.hero-visual .corner{position:absolute;width:16px;height:16px;border:3px solid var(--indigo);z-index:2;pointer-events:none}
+.hero-visual .c-tl{top:5px;left:5px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+.hero-visual .c-tr{top:5px;right:5px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.hero-visual .c-bl{bottom:5px;left:5px;border-right:0;border-top:0;border-radius:0 0 0 8px}
+.hero-visual .c-br{bottom:5px;right:5px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+.hero-visual .photo-strip{position:relative;flex:none;height:48px;border-radius:9px;overflow:hidden;background:linear-gradient(180deg,#C7D2FE 0%,#EEF2FF 55%,#ECFCCB 100%)}
+.hero-visual .photo-sun{position:absolute;top:8px;right:14px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 38% 38%,#FDE68A,#F59E0B);box-shadow:0 0 0 5px rgba(245,158,11,.22)}
+.hero-visual .photo-hills{position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(120deg,var(--indigo),#65A30D);clip-path:polygon(0 100%,0 62%,22% 26%,40% 58%,58% 14%,76% 52%,100% 30%,100% 100%)}
+.hero-visual .photo-hills::after{content:"";position:absolute;inset:0;background:rgba(163,230,53,.35);clip-path:polygon(0 100%,0 84%,30% 48%,52% 80%,74% 44%,100% 74%,100% 100%)}
+.hero-visual .scan-doc .doc-title{font-size:15.5px!important;line-height:1.32;margin:11px 0 6px;color:var(--indigo2)}
+.hero-visual .scan-doc p,.hero-visual .scan-out p{font-size:13px;line-height:1.58}
+.hero-visual .photo-frame .doc-urdu{margin-top:auto;padding-top:8px;font-size:14.5px!important}
+/* Extracted text panel */
+.hero-visual .scan-out .out-title{font-size:15.5px;line-height:1.32;font-weight:800;color:var(--ink)!important;margin-bottom:6px}
+.hero-visual .scan-out .doc-urdu{margin-top:auto;padding-top:8px;font-size:14.5px!important}
+.hero-visual .out-foot{flex:none;margin-top:12px;padding-top:12px;border-top:1.5px dashed color-mix(in srgb,var(--lime) 55%,transparent)}
+.hero-visual .out-copy{padding:6px 13px}
+/* Beech wala OCR arrow — saaf, bara */
+.hero-visual .scan-arrow{position:relative;align-self:center;justify-self:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(140deg,var(--indigo),#65A30D);color:#fff;font-size:16px;box-shadow:0 14px 28px -10px rgba(79,70,229,.8),inset 0 0 0 2px rgba(255,255,255,.4);animation:nudge 2.4s ease-in-out infinite;z-index:2}
+.hero-visual .scan-arrow::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid color-mix(in srgb,var(--lime) 65%,transparent);animation:arrowring 2.4s ease-out infinite;pointer-events:none}
+@keyframes arrowring{0%{transform:scale(.82);opacity:.9}70%,100%{transform:scale(1.18);opacity:0}}
+.hero-visual .arrow-ocr{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);font-size:9.5px;font-weight:800;letter-spacing:.22em;color:var(--lime2)}
+/* Scan beam — image panel ke andar, transform-based smooth */
+.hero-visual .beam{left:8px;right:8px;top:0;height:54px;border-radius:0 0 14px 14px;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--indigo) 26%,transparent) 55%,color-mix(in srgb,var(--lime) 52%,transparent));border-bottom:3px solid var(--lime);box-shadow:0 12px 24px -8px rgba(132,204,22,.85);animation:beamequal 4.4s cubic-bezier(.45,0,.3,1) infinite;will-change:transform;z-index:3;pointer-events:none}
+@keyframes beamequal{0%,7%{transform:translateY(-64px)}52%,61%{transform:translateY(258px);transform:translateY(calc(100cqh - 64px))}100%{transform:translateY(-64px)}}
+html[data-theme="dark"] .hero-visual .scan-doc{background:linear-gradient(165deg,#1B1840,#100E24 75%);border-color:rgba(129,140,248,.5)}
+html[data-theme="dark"] .hero-visual .scan-out{background:linear-gradient(165deg,#16200C,#141126 80%);border-color:rgba(163,230,53,.45)}
+html[data-theme="dark"] .hero-visual .photo-frame{background:#17142E;border-color:rgba(129,140,248,.4);box-shadow:inset 0 0 0 4px #100E24}
+html[data-theme="dark"] .hero-visual .photo-strip{background:linear-gradient(180deg,#312E81,#1E1B4B 58%,#1C2A0E)}
+html[data-theme="dark"] .hero-visual .scan-doc .doc-title{color:#C7D2FE}
+html[data-theme="dark"] .hero-visual .arrow-ocr{color:#A3E635}
+@media(max-width:560px){
+  .hero-visual .scan-body{grid-template-columns:minmax(0,1fr);gap:10px;padding:16px}
+  .hero-visual .scan-doc,.hero-visual .scan-out{height:264px;padding:15px}
+  .hero-visual .photo-strip{height:44px}
+  .hero-visual .scan-arrow{width:40px;height:40px;margin:1px auto;animation:nudgey 2.4s ease-in-out infinite}
+  .hero-visual .scan-arrow i{transform:rotate(90deg)}
+  .hero-visual .arrow-ocr{top:50%;left:calc(100% + 12px);transform:translateY(-50%)}
+  @keyframes nudgey{50%{transform:translateY(4px)}}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-visual .beam,.hero-visual .scan-arrow,.hero-visual .scan-arrow::before,.hero-visual .caret{animation:none}
+  .hero-visual .beam{transform:translateY(120px)}
+}
+
+/* ══ HEADER BRAND + hero polish 2026-12-18 (preview) ══
+   Doosray tools (Image Resizer / QR) wala pattern: Sheikh Ali
+   name upar, tool name neechay chota uppercase. Header + drawer
+   sirf; footer brand (bara name, em hidden) untouched.
+   Mobile par bhi tool name saaf dikhay (purana hide override). */
+.topbar .brand,.drawer .brand{gap:11px}
+.topbar .brand-mark,.drawer .brand-mark{width:42px;height:42px;border-radius:13px}
+.topbar .brand-txt,.drawer .brand-txt{font-size:17.5px;font-weight:800;line-height:1.12;letter-spacing:-.01em;white-space:nowrap}
+.topbar .brand-txt em,.drawer .brand-txt em{display:block;font-style:normal;font-size:.68rem;font-weight:700;color:var(--lime2);letter-spacing:.16em;text-transform:uppercase;margin-top:2px}
+@media(max-width:560px){
+  .topbar .brand-mark{width:40px;height:40px}
+  .topbar .brand-txt{font-size:16.5px}
+  .topbar .brand-txt em{display:block;font-size:.62rem;letter-spacing:.15em}
+}
+/* Beam sirf photo frame ke andar chalay, label na dhakay */
+.hero-visual .beam{left:26px;right:26px;height:46px;animation:beamequal 4.4s cubic-bezier(.45,0,.3,1) infinite}
+@keyframes beamequal{0%{transform:translateY(50px);opacity:0}12%{opacity:1}52%,61%{transform:translateY(250px);transform:translateY(calc(100cqh - 72px));opacity:1}74%{opacity:0}100%{transform:translateY(50px);opacity:0}}
+.hero-visual .photo-frame .doc-urdu{font-size:13.5px!important;line-height:2}
+.hero-visual .out-words{white-space:nowrap;font-size:11px}
+@media(max-width:560px){
+  .hero-visual .scan-arrow{transform:none}
+  .hero-visual .beam{left:24px;right:24px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-visual .beam{animation:none;transform:translateY(120px);opacity:1}
+}
