@@ -134,11 +134,11 @@ try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.
         </div>
       </div>
       <span class="float-chip chip-priv"><i class="fa-solid fa-shield-halved"></i> 100% private — no upload</span>
-      <p class="hero-visual-cap">Image in, editable text out — English, Urdu &amp; Arabic.</p>
+      <p class="hero-visual-cap">Image in, editable text out — 90+ languages.</p>
     </div>
   </div>
   <div class="wrap"><div class="hero-stats" aria-label="Scanner facts">
-    <div class="stat"><b>3</b><span>languages — English, Urdu &amp; Arabic</span></div>
+    <div class="stat"><b>90+</b><span>languages — English, Urdu, Arabic &amp; more</span></div>
     <div class="stat"><b>0</b><span>uploads — reads on your own device</span></div>
     <div class="stat"><b>∞</b><span>free scans — lifetime, no daily cap</span></div>
   </div></div>
@@ -150,7 +150,7 @@ try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.
     <div class="desk-head">
       <p class="sec-eyebrow">01 · The scanner</p>
       <h2 class="sec-title">The scan <em>desk</em></h2>
-      <p class="sec-sub">Pick the language, drop the image, press scan. The first scan downloads the reading engine once — after that it is quick.</p>
+      <p class="sec-sub">Pick from 90+ languages, drop the image, press scan. The first scan in a language downloads its pack once — after that it is quick.</p>
     </div>
 
     <div class="desk">
@@ -161,6 +161,14 @@ try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.
           <button type="button" class="lang-pill" data-lang="urd">اردو Urdu</button>
           <button type="button" class="lang-pill" data-lang="ara">العربية Arabic</button>
           <button type="button" class="lang-pill" data-lang="eng+urd">English + اردو</button>
+          <div class="lang-more">
+            <button type="button" class="lang-pill lang-more-btn" id="langMoreBtn" aria-haspopup="listbox" aria-expanded="false"><i class="fa-solid fa-globe" aria-hidden="true"></i> <span id="langMoreTxt">All languages</span> <i class="fa-solid fa-chevron-down lang-chev" aria-hidden="true"></i></button>
+            <div class="lang-panel" id="langPanel" hidden>
+              <input type="search" id="langSearch" placeholder="Search language… Hindi, Pashto, French" aria-label="Search OCR language">
+              <div class="lang-list" id="langList" role="listbox" aria-label="All OCR languages"></div>
+              <p class="lang-panel-note">First scan in a new language downloads its pack (a few MB) once, then it is cached.</p>
+            </div>
+          </div>
         </div>
         <span class="desk-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Reads on your device — no upload</span>
       </div>
@@ -208,7 +216,28 @@ try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.
             <button type="button" class="act-btn" id="downloadBtn" disabled><i class="fa-solid fa-download" aria-hidden="true"></i> Download .txt</button>
             <button type="button" class="act-btn ghost" id="clearBtn" disabled><i class="fa-solid fa-eraser" aria-hidden="true"></i> Clear</button>
           </div>
-          <p class="txt-note"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Tip: Urdu and Arabic read right-to-left. If a line looks wrong, scan again with the matching language pill.</p>
+          <div class="tr-box">
+            <label class="tr-toggle"><input type="checkbox" id="trToggle"> <span class="tr-switch" aria-hidden="true"></span> <b>Translate</b> <span class="tr-off-note">off = only extracted text</span></label>
+            <div class="tr-body" id="trBody" hidden>
+              <div class="tr-row">
+                <label>Translate to
+                  <select id="trTarget" aria-label="Translate to language">
+                    <option value="ur" selected>اردو Urdu</option><option value="en">English</option><option value="ar">العربية Arabic</option>
+                    <option value="hi">Hindi</option><option value="ps">Pashto</option><option value="sd">Sindhi</option><option value="pa">Punjabi</option>
+                    <option value="fa">Persian</option><option value="tr">Turkish</option><option value="fr">French</option><option value="de">German</option>
+                    <option value="es">Spanish</option><option value="it">Italian</option><option value="pt">Portuguese</option><option value="ru">Russian</option>
+                    <option value="zh-CN">Chinese</option><option value="ja">Japanese</option><option value="ko">Korean</option><option value="bn">Bengali</option>
+                    <option value="ta">Tamil</option><option value="te">Telugu</option><option value="id">Indonesian</option><option value="ms">Malay</option>
+                  </select>
+                </label>
+                <button type="button" class="act-btn primary" id="trBtn"><i class="fa-solid fa-language" aria-hidden="true"></i> Translate text</button>
+              </div>
+              <textarea id="trResult" placeholder="Translation will appear here…" aria-label="Translated text" spellcheck="false" readonly></textarea>
+              <div class="tr-row"><span class="tr-note" id="trNote">Translate on hai to sirf nikla huwa text translation service ko jata hai — image kabhi nahi. Off rakhein to sab kuch private, browser ke andar.</span>
+              <button type="button" class="act-btn" id="trCopy" disabled><i class="fa-solid fa-copy" aria-hidden="true"></i> Copy translation</button></div>
+            </div>
+          </div>
+          <p class="txt-note"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Tip: Urdu, Arabic, Pashto and Persian read right-to-left. If a line looks wrong, scan again with the matching language.</p>
         </div>
       </div>
     </div>
@@ -223,7 +252,7 @@ try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.
     <p class="sec-sub">Three steps, no account, no waiting room.</p>
     <div class="how-grid">
       <div class="how-card"><span class="how-n">1</span><i class="fa-solid fa-image how-ico" aria-hidden="true"></i><h3>Add your image</h3><p>Upload, drag and drop, or paste a screenshot straight from your clipboard. Photos of pages, notes and boards all work.</p></div>
-      <div class="how-card"><span class="how-n">2</span><i class="fa-solid fa-language how-ico" aria-hidden="true"></i><h3>Pick the language</h3><p>English, Urdu, Arabic, or English + Urdu together for mixed pages. Then press Extract text and watch the beam read.</p></div>
+      <div class="how-card"><span class="how-n">2</span><i class="fa-solid fa-language how-ico" aria-hidden="true"></i><h3>Pick the language</h3><p>English, Urdu, Arabic, Hindi, Pashto and 85+ more — search the All languages list. Then press Extract text and watch the beam read.</p></div>
       <div class="how-card"><span class="how-n">3</span><i class="fa-solid fa-copy how-ico" aria-hidden="true"></i><h3>Copy or download</h3><p>Edit the text right on the paper, copy it in one tap, or save it as a .txt file. Word and character count update live.</p></div>
     </div>
   </div>
@@ -236,7 +265,7 @@ try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.
     <h2 class="sec-title">Why this <em>scanner</em></h2>
     <p class="sec-sub">Built for students, teachers and office work in Pakistan.</p>
     <div class="bento">
-      <div class="bento-card wide ink"><i class="fa-solid fa-language" aria-hidden="true"></i><h3>Urdu &amp; Arabic included</h3><p>Most free OCR tools only read English. This one reads اردو and العربية too — book pages, madrasa notes, signboards and documents, right-to-left handled properly.</p><span class="bento-urdu" dir="rtl" lang="ur">تصویر سے متن نکالیں</span></div>
+      <div class="bento-card wide ink"><i class="fa-solid fa-language" aria-hidden="true"></i><h3>90+ languages, Urdu &amp; Arabic included</h3><p>Most free OCR tools only read English. This one reads اردو, العربية, Hindi, Pashto, Sindhi, Persian, Chinese and 85+ more — right-to-left handled properly. Optional translation when you want it.</p><span class="bento-urdu" dir="rtl" lang="ur">تصویر سے متن نکالیں</span></div>
       <div class="bento-card"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><h3>Private by design</h3><p>The reading engine runs in your browser. Your image never leaves your phone or computer.</p></div>
       <div class="bento-card"><i class="fa-solid fa-paste" aria-hidden="true"></i><h3>Paste screenshots</h3><p>Copy any screenshot and press Ctrl + V. No saving files, no hunting in folders.</p></div>
       <div class="bento-card"><i class="fa-solid fa-pen" aria-hidden="true"></i><h3>Edit before you copy</h3><p>The result sits on lined paper you can type in. Fix a word, then copy the clean version.</p></div>
@@ -258,6 +287,7 @@ try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.
       <details class="faq"><summary>Does Urdu text really work?</summary><p>Yes — choose the اردو Urdu pill, or English + اردو for mixed pages. Urdu script is harder for OCR than English, so a sharp, high-contrast image matters even more. Always proofread the result before using it.</p></details>
       <details class="faq"><summary>Why does the first scan take longer?</summary><p>The first scan downloads the reading engine and the language pack (a few MB). Your browser keeps them cached, so later scans start much faster — and the installed app can work offline after that.</p></details>
       <details class="faq"><summary>Can I scan a screenshot?</summary><p>Yes. Copy the screenshot, click anywhere on this page and press Ctrl + V (or long-press and paste on mobile where supported). The image lands on the desk ready to scan.</p></details>
+      <details class="faq"><summary>Can it translate the text too?</summary><p>Yes, but only if you switch Translate on — it is off by default, so normally you only see the extracted text. When on, only the extracted text (never your image) is sent to a free translation service. The free service has a daily limit; if it is reached, try again later.</p></details>
       <details class="faq"><summary>Is it really free forever?</summary><p>Yes. No account, no daily limit, no watermark. It is one of the lifetime tools by Sheikh Ali Ahmad (Ladla Sheikh) — free for students, teachers and everyone.</p></details>
     </div>
   </div>
@@ -270,7 +300,7 @@ try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.
     <div class="foot-grid">
     <div class="foot-brand">
       <a class="brand" href="#top"><span class="brand-mark"><img src="icons/icon-192.png" alt="" width="34" height="34" onerror="this.remove()"><b>IT</b></span><span class="brand-txt">Sheikh <span class="brand-grad">Ali</span> <em>Image to Text</em></span></a>
-      <p>Free image to text OCR in English, Urdu and Arabic — right in your browser, no upload. Made by <b>Sheikh Ali Ahmad (Ladla Sheikh)</b>.</p>
+      <p>Free image to text OCR in 90+ languages — English, Urdu, Arabic and more, right in your browser, no upload. Made by <b>Sheikh Ali Ahmad (Ladla Sheikh)</b>.</p>
       <div class="soc"><a href="https://www.youtube.com/@ladla.sheikh.2402" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube"></i></a><a href="https://t.me/+94FrpOJan0plZGQ0" target="_blank" rel="noopener" aria-label="Telegram"><i class="fab fa-telegram"></i></a><a href="https://whatsapp.com/channel/0029Vao1lnR1nozDF8jBNh3B" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a></div>
     </div>
     <div class="foot-col foot-more">
@@ -308,7 +338,7 @@ try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.
       <ul class="sc-list">
         <li><i class="fa-solid fa-bolt"></i><span><b>Opens in a tap</b> — no browser, no address bar</span></li>
         <li><i class="fa-solid fa-wifi"></i><span><b>Works offline</b> — scan pages even without internet</span></li>
-        <li><i class="fa-solid fa-language"></i><span><b>English + Urdu + Arabic</b> — text from any picture</span></li>
+        <li><i class="fa-solid fa-language"></i><span><b>90+ languages</b> — text from any picture</span></li>
       </ul>
       <div class="itt-ios" id="ittPwaIos" hidden><b>iPhone / iPad:</b><br>1. Tap <b>Share</b> (the square with an arrow) in Safari.<br>2. Tap <b>Add to Home Screen</b>, then <b>Add</b>.</div>
       <p class="itt-steps" id="ittPwaManual" hidden>Open your browser menu and choose <b>Install app</b> or <b>Add to Home Screen</b>.</p>

@@ -72,15 +72,162 @@
 
   var currentFile = null, currentUrl = null, lang = 'eng', scanning = false;
 
-  /* Language pills */
-  document.querySelectorAll('.lang-pill').forEach(function (pill) {
+  /* ── Languages: quick pills + searchable All-languages list (75+) ──
+     Codes = asal Tesseract traineddata (tessdata 4.0.0 par verify).
+     [tesseract code, naam, translate ISO] */
+  var LANGS = [
+    ['auto','Auto detect (English + Urdu + Arabic)','auto'],
+    ['eng','English','en'],['urd','Urdu اردو','ur'],['ara','Arabic العربية','ar'],
+    ['hin','Hindi हिन्दी','hi'],['pus','Pashto پښتو','ps'],['snd','Sindhi سنڌي','sd'],
+    ['pan','Punjabi ਪੰਜਾਬੀ','pa'],['fas','Persian فارسی','fa'],['ben','Bengali বাংলা','bn'],
+    ['tam','Tamil தமிழ்','ta'],['tel','Telugu తెలుగు','te'],['guj','Gujarati ગુજરાતી','gu'],
+    ['mar','Marathi मराठी','mr'],['nep','Nepali नेपाली','ne'],['mal','Malayalam മലയാളം','ml'],
+    ['kan','Kannada ಕನ್ನಡ','kn'],['sin','Sinhala සිංහල','si'],['asm','Assamese অসমীয়া','as'],
+    ['ori','Odia ଓଡ଼ିଆ','or'],['san','Sanskrit संस्कृत','sa'],['chi_sim','Chinese Simplified 简体中文','zh-CN'],
+    ['chi_tra','Chinese Traditional 繁體中文','zh-TW'],['jpn','Japanese 日本語','ja'],['kor','Korean 한국어','ko'],
+    ['tha','Thai ไทย','th'],['vie','Vietnamese Tiếng Việt','vi'],['ind','Indonesian','id'],
+    ['msa','Malay','ms'],['tgl','Filipino / Tagalog','tl'],['fra','French Français','fr'],
+    ['deu','German Deutsch','de'],['spa','Spanish Español','es'],['ita','Italian Italiano','it'],
+    ['por','Portuguese Português','pt'],['rus','Russian Русский','ru'],['tur','Turkish Türkçe','tr'],
+    ['nld','Dutch Nederlands','nl'],['pol','Polish Polski','pl'],['ukr','Ukrainian Українська','uk'],
+    ['heb','Hebrew עברית','he'],['ell','Greek Ελληνικά','el'],['ron','Romanian Română','ro'],
+    ['ces','Czech Čeština','cs'],['swe','Swedish Svenska','sv'],['dan','Danish Dansk','da'],
+    ['fin','Finnish Suomi','fi'],['nor','Norwegian Norsk','no'],['hun','Hungarian Magyar','hu'],
+    ['bul','Bulgarian Български','bg'],['hrv','Croatian Hrvatski','hr'],['srp','Serbian Српски','sr'],
+    ['srp_latn','Serbian Latin','sr'],['slk','Slovak Slovenčina','sk'],['slv','Slovenian Slovenščina','sl'],
+    ['lit','Lithuanian Lietuvių','lt'],['lav','Latvian Latviešu','lv'],['est','Estonian Eesti','et'],
+    ['cat','Catalan Català','ca'],['swa','Swahili Kiswahili','sw'],['amh','Amharic አማርኛ','am'],
+    ['kat','Georgian ქართული','ka'],['hye','Armenian Հայերեն','hy'],['aze','Azerbaijani','az'],
+    ['kaz','Kazakh Қазақша','kk'],['uzb','Uzbek','uz'],['mon','Mongolian Монгол','mn'],
+    ['bod','Tibetan བོད་སྐད','bo'],['lao','Lao ລາວ','lo'],['khm','Khmer ខ្មែរ','km'],
+    ['mya','Myanmar မြန်မာ','my'],['kir','Kyrgyz Кыргызча','ky'],['tgk','Tajik Тоҷикӣ','tg'],
+    ['uig','Uyghur ئۇيغۇرچە','ug'],['kmr','Kurdish Kurmancî','ku'],['div','Dhivehi ދިވެހި','dv'],
+    ['syr','Syriac ܣܘܪܝܐ','syr'],['bel','Belarusian Беларуская','be'],['bos','Bosnian Bosanski','bs'],
+    ['sqi','Albanian Shqip','sq'],['mkd','Macedonian Македонски','mk'],['mlt','Maltese Malti','mt'],
+    ['gle','Irish Gaeilge','ga'],['eus','Basque Euskara','eu'],['glg','Galician Galego','gl'],
+    ['isl','Icelandic Íslenska','is'],['afr','Afrikaans','af'],['hat','Haitian Creole','ht'],
+    ['jav','Javanese Basa Jawa','jv'],['ceb','Cebuano','ceb'],['epo','Esperanto','eo'],
+    ['lat','Latin','la'],['yid','Yiddish ייִדיש','yi'],['yor','Yoruba','yo']
+  ];
+  var RTL = { urd:1, ara:1, fas:1, pus:1, snd:1, uig:1, heb:1, syr:1, div:1, yid:1 };
+  var srcIso = 'en';
+  function setLang(code, label, iso) {
+    lang = code === 'auto' ? 'eng+urd+ara' : code;
+    srcIso = iso || 'auto';
+    resultText.classList.toggle('rtl', !!RTL[code]);
+    $('langMoreTxt').textContent = label || 'All languages';
+    toast('Language: ' + (label || code) + ' — pehli bar pack download hoga');
+  }
+  document.querySelectorAll('.lang-pill[data-lang]').forEach(function (pill) {
     pill.addEventListener('click', function () {
       document.querySelectorAll('.lang-pill').forEach(function (p) { p.classList.remove('active'); });
       pill.classList.add('active');
-      lang = pill.getAttribute('data-lang');
-      resultText.classList.toggle('rtl', lang === 'urd' || lang === 'ara');
-      toast('Language: ' + pill.textContent.trim());
+      var code = pill.getAttribute('data-lang');
+      var found = LANGS.filter(function (l) { return l[0] === code; })[0];
+      setLang(code, found ? found[1] : pill.textContent.trim(), found ? found[2] : (code === 'eng+urd' ? 'auto' : 'auto'));
     });
+  });
+  /* Searchable dropdown */
+  var langPanel = $('langPanel'), langList = $('langList'), langSearch = $('langSearch'), langMoreBtn = $('langMoreBtn');
+  function renderLangList(q) {
+    q = (q || '').toLowerCase();
+    langList.innerHTML = '';
+    LANGS.forEach(function (l) {
+      if (q && l[1].toLowerCase().indexOf(q) === -1 && l[0].indexOf(q) === -1) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'lang-opt'; b.setAttribute('role', 'option');
+      b.textContent = l[1];
+      b.addEventListener('click', function () {
+        document.querySelectorAll('.lang-pill').forEach(function (p) { p.classList.remove('active'); });
+        langMoreBtn.classList.add('active');
+        setLang(l[0], l[1], l[2]);
+        langPanel.hidden = true; langMoreBtn.setAttribute('aria-expanded', 'false');
+      });
+      langList.appendChild(b);
+    });
+    if (!langList.children.length) langList.innerHTML = '<p class="lang-none">Language nahi mili — naam dobara likhein</p>';
+  }
+  renderLangList('');
+  langMoreBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    langPanel.hidden = !langPanel.hidden;
+    langMoreBtn.setAttribute('aria-expanded', langPanel.hidden ? 'false' : 'true');
+    if (!langPanel.hidden) { langSearch.value = ''; renderLangList(''); langSearch.focus(); }
+  });
+  langSearch.addEventListener('input', function () { renderLangList(langSearch.value); });
+  langPanel.addEventListener('click', function (e) { e.stopPropagation(); });
+  document.addEventListener('click', function () { langPanel.hidden = true; langMoreBtn.setAttribute('aria-expanded', 'false'); });
+
+  /* ── Translate (optional, default OFF) ──
+     Off = sirf extracted text, sab private. On = sirf text free
+     translation service ko jata hai, image kabhi nahi. */
+  var trToggle = $('trToggle'), trBody = $('trBody'), trTarget = $('trTarget'),
+      trBtn = $('trBtn'), trResult = $('trResult'), trCopy = $('trCopy'), trNote = $('trNote');
+  trToggle.addEventListener('change', function () {
+    trBody.hidden = !trToggle.checked;
+    if (trToggle.checked && resultText.value.trim()) doTranslate();
+  });
+  function trChunks(text) {
+    var out = [], cur = '';
+    text.split(/(\n+)/).forEach(function (part) {
+      if ((cur + part).length > 450 && cur) { out.push(cur); cur = part; }
+      else cur += part;
+      while (cur.length > 450) { out.push(cur.slice(0, 450)); cur = cur.slice(450); }
+    });
+    if (cur.trim()) out.push(cur);
+    return out;
+  }
+  function trMyMemory(chunk, from, to) {
+    var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(chunk) +
+              '&langpair=' + encodeURIComponent(from + '|' + to);
+    return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+      var t = j && j.responseData && j.responseData.translatedText;
+      if (!t || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID/i.test(t) || String(j.responseStatus) === '429') throw new Error('limit');
+      return t;
+    });
+  }
+  function trFallback(chunk, from, to) {
+    var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=' +
+              encodeURIComponent(from) + '&tl=' + encodeURIComponent(to) + '&dt=t&q=' + encodeURIComponent(chunk);
+    return fetch(url).then(function (r) { return r.json(); }).then(function (j) {
+      var t = (j && j[0] ? j[0] : []).map(function (x) { return x[0] || ''; }).join('');
+      if (!t) throw new Error('empty');
+      return t;
+    });
+  }
+  function doTranslate() {
+    var text = resultText.value.trim();
+    if (!text) { toast('Pehle text extract karein, phir translate'); return; }
+    var to = trTarget.value, from = srcIso || 'auto';
+    if (from === to) { trResult.value = text; trCopy.disabled = false; toast('Text pehle hi isi language mein hai'); return; }
+    trBtn.disabled = true;
+    toast('Translating…', 0);
+    var chunks = trChunks(text), out = [];
+    var chain = Promise.resolve();
+    chunks.forEach(function (c) {
+      chain = chain.then(function () {
+        return trMyMemory(c, from === 'auto' ? 'en' : from, to)
+          .catch(function () { return trFallback(c, from, to); })
+          .then(function (t) { out.push(t); });
+      });
+    });
+    chain.then(function () {
+      trResult.value = out.join('');
+      trResult.classList.toggle('rtl', ['ur','ar','fa','ps','sd','he'].indexOf(to) !== -1);
+      trCopy.disabled = !trResult.value.trim();
+      toast('Translation ready ✦');
+    }).catch(function () {
+      trNote.textContent = 'Free translation ki aaj ki limit khatam ho gayi hai ya service jawab nahi de rahi — kuch dair baad dobara try karein. Extracted text upar mehfooz hai.';
+      toast('Translation nahi ho saka — limit ya internet check karein');
+    }).then(function () { trBtn.disabled = false; });
+  }
+  trBtn.addEventListener('click', doTranslate);
+  trTarget.addEventListener('change', function () { if (trToggle.checked && resultText.value.trim()) doTranslate(); });
+  trCopy.addEventListener('click', function () {
+    if (!trResult.value.trim()) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(trResult.value).then(function () { toast('Translation copied ✦'); });
+    } else { trResult.select(); try { document.execCommand('copy'); toast('Translation copied ✦'); } catch (e) {} }
   });
 
   function setImage(file) {
@@ -202,6 +349,7 @@
         paintCount();
         toast('Text extracted ✦');
         resultText.focus();
+        if (trToggle.checked) doTranslate();
       } else {
         toast('No text found — clearer image ya doosri language try karein');
       }
