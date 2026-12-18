@@ -42,7 +42,7 @@ em{font-style:italic}
 .brand-txt{font-weight:700;font-size:17px;white-space:nowrap}
 .brand-txt em{font-style:normal;color:var(--muted);font-weight:500}
 .brand-grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.topnav{display:flex;gap:4px;margin-left:auto}
+.topnav{display:flex;gap:4px;flex:1;justify-content:center;margin:0}
 .topnav a{color:var(--ink2);text-decoration:none;font-weight:500;font-size:15px;padding:8px 12px;border-radius:10px;transition:.2s}
 .topnav a:hover{color:var(--lime2);background:var(--lime-soft)}
 .top-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
