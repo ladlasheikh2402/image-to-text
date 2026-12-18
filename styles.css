@@ -1104,3 +1104,10 @@ html[data-theme="dark"] .stat,html[data-theme="dark"] .how-card,html[data-theme=
 html[data-theme="dark"] .drop{background:linear-gradient(165deg,#121024,#0D0B1E)}
 @media(max-width:640px){.section{padding:58px 0}.hero{padding:46px 0 44px}.desk-sec{padding-bottom:62px}.stat{padding:16px}.how-card,.bento-card{padding:24px 20px}}
 @media(prefers-reduced-motion:reduce){.stat,.how-card,.bento-card,.faq{transition:none}.stat:hover,.how-card:hover,.bento-card:hover,.faq:hover{transform:none}}
+
+/* Footer legal links 2026-12-19 — pura text, sahi space, theme hover.
+   Sirf foot-base legal row; footer design baqi untouched. */
+.footer .foot-legal{display:inline-flex;align-items:center;gap:26px;flex-wrap:wrap}
+.footer .foot-legal a{color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.45;text-decoration:none;white-space:nowrap;transition:color .15s}
+.footer .foot-legal a:hover{color:var(--lime2);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--lime2)}
+@media(max-width:640px){.footer .foot-legal{gap:22px;margin-top:2px}}
