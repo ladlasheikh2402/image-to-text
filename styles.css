@@ -1017,32 +1017,13 @@ html[data-theme="dark"] .hero-visual .arrow-ocr{color:#A3E635}
 .tr-note{font-size:12.5px;color:var(--muted);line-height:1.55;flex:1;min-width:220px}
 @media(max-width:640px){.lang-panel{left:auto;right:0}.tr-row .act-btn{flex:1;justify-content:center}}
 
-/* ── Install popup compact premium (text utna hi, size chota) ── */
-.itt-card{width:min(340px,100%);border-radius:24px;padding:6px;box-shadow:0 26px 60px rgba(30,27,75,.55),0 0 0 1px rgba(163,230,53,.18),0 0 44px -12px rgba(101,163,13,.45)}
-.sc-frame{border-radius:19px;padding:17px 18px 14px}
-.sc-brand{font-size:10.5px;gap:8px}
-.sc-brand .rule{width:34px}
-.itt-logo-wrap{width:62px;margin:13px auto 2px}
-.itt-logo-wrap img{width:62px;height:62px;border-radius:17px}
-.itt-badge{width:24px;height:24px;font-size:11px;right:-7px;bottom:-7px}
-.sc-eyebrow{font-size:10.5px;margin-top:9px}
-.itt-card h2{font-size:22px;margin:5px 0 4px;line-height:1.15}
-.itt-sub{font-size:13.5px;line-height:1.45}
-.sc-list{margin:13px 0;gap:7px}
-.sc-list li{padding:8px 11px;font-size:13px;border-radius:11px;gap:10px;line-height:1.4}
-.sc-list i{font-size:14px;width:17px}
-.sc-actions{gap:8px}
-.sc-continue{font-size:15px;padding:12px;border-radius:13px}
-.sc-cancel{font-size:14px;padding:9px;border-radius:13px}
-.sc-legal{font-size:10.5px;margin-top:9px;line-height:1.45}
-.sc-foot{margin-top:8px;font-size:11.5px}
-.itt-ios,.itt-steps{font-size:13px;line-height:1.5;margin:0 0 11px}
-.itt-x{width:30px;height:30px;font-size:17px;top:9px;right:9px}
+/* Install popup — baqi tools jaisa premium (392px) + scrollbar */
+.itt-card{width:min(392px,100%);max-height:min(92dvh,760px);overflow-y:scroll;scrollbar-gutter:stable;scrollbar-width:thin;scrollbar-color:#84cc16 #0d0d0d}
+.itt-card::-webkit-scrollbar{width:8px;height:8px}
+.itt-card::-webkit-scrollbar-track{background:#0d0d0d}
+.itt-card::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#4f46e5,#84cc16);border-radius:8px;border:2px solid #0d0d0d}
+.itt-card::-webkit-scrollbar-thumb:hover{background:#84cc16}
 @media(max-width:640px){.lang-panel{left:0;right:auto;width:min(320px,calc(100vw - 56px))}}
-/* popup aur compact */
-.itt-card{width:min(330px,100%)}
-.itt-logo-wrap{width:54px;margin-top:11px}
-.itt-logo-wrap img{width:54px;height:54px;border-radius:15px}
 
 /* tutorial video card */
 .how-video{max-width:860px;margin:30px auto 0;border:1px solid var(--line,#e3e6f5);border-radius:22px;overflow:hidden;background:var(--card,#fff);box-shadow:0 18px 44px -18px rgba(49,46,129,.35);transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
