@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://image-to-text-by-sheikhali.vercel.app/sitemap.xml

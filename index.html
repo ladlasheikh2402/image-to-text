@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Image to Text by Sheikh Ali Ahmad (Ladla Sheikh) — Free OCR, Extract Text from Image</title>
+<meta name="description" content="Image to Text by Sheikh Ali Ahmad (Ladla Sheikh) — extract editable text from any image, screenshot or photo with free OCR in English, Urdu and Arabic. Copy or download as .txt. 100% in your browser, no upload, no sign-up, lifetime working.">
+<meta name="keywords" content="image to text, OCR, extract text from image, picture to text, urdu OCR, arabic OCR, screenshot to text, Sheikh Ali, Ladla Sheikh">
+<meta name="author" content="Sheikh Ali Ahmad">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://image-to-text-by-sheikhali.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sheikh Ali · Image to Text">
+<meta property="og:title" content="Image to Text by Sheikh Ali Ahmad (Ladla Sheikh) — Free OCR, Private, Lifetime Working">
+<meta property="og:description" content="Turn any image, screenshot or photo into editable text — English, Urdu and Arabic OCR, right in your browser. Nothing is uploaded.">
+<meta property="og:url" content="https://image-to-text-by-sheikhali.vercel.app/">
+<meta property="og:image" content="https://image-to-text-by-sheikhali.vercel.app/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="Image to Text by Sheikh Ali Ahmad (Ladla Sheikh) — free OCR in your browser.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Image to Text by Sheikh Ali Ahmad (Ladla Sheikh) — Free OCR">
+<meta name="twitter:description" content="Extract editable text from images in English, Urdu and Arabic — free, private, in your browser.">
+<meta name="twitter:image" content="https://image-to-text-by-sheikhali.vercel.app/og-image.jpg">
+<meta name="theme-color" content="#4F46E5">
+<meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Image to Text">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,600;1,9..144,900&family=Space+Grotesk:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
+<link rel="stylesheet" href="styles.css">
+<script>
+/* Theme before first paint: saved choice wins, otherwise light. */
+try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}
+</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Image to Text by Sheikh Ali Ahmad (Ladla Sheikh)","url":"https://image-to-text-by-sheikhali.vercel.app/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Sheikh Ali Ahmad","alternateName":"Ladla Sheikh","url":"https://ladla-sheikh.vercel.app/"},"featureList":["Extract editable text from images, screenshots and photos","English, Urdu and Arabic OCR","Upload, drag and drop, or paste an image","Copy text or download as a .txt file","Word and character count","100% in your browser, nothing uploaded"]}</script>
+</head>
+<body>
+<div class="scroll-bar" id="scrollBar"></div>
+<a class="skip" href="#tool">Skip to the scanner</a>
+
+<!-- ══════ TOP NAV ══════ -->
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" aria-label="Sheikh Ali Image to Text — home">
+      <span class="brand-mark"><img src="icons/icon-192.png" alt="" width="34" height="34" onerror="this.remove()"><b>IT</b></span>
+      <span class="brand-txt">Sheikh <span class="brand-grad">Ali</span> <em>Image to Text</em></span>
+    </a>
+    <nav class="topnav" aria-label="Main navigation">
+      <a href="#tool">Scanner</a>
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="top-actions">
+      <button class="theme-btn install-btn" id="ittInstallBtn" type="button" aria-label="Install Image to Text app" hidden><i class="fa-solid fa-download" aria-hidden="true"></i><span class="install-txt">Install app</span></button>
+      <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch dark / light mode"><i id="themeIco" class="fa-solid fa-moon" aria-hidden="true"></i><span id="themeTxt">Dark</span></button>
+      <a class="cta-btn" href="#tool">Scan image</a>
+      <button class="theme-btn menu-btn" id="ittMenuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="ittDrawer"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="ittDrawerOverlay" aria-hidden="true"></div>
+<nav class="drawer" id="ittDrawer" aria-label="Mobile navigation">
+  <div class="drawer-head">
+    <a class="brand" href="#top"><span class="brand-mark"><img src="icons/icon-192.png" alt="" width="34" height="34" onerror="this.remove()"><b>IT</b></span><span class="brand-txt">Sheikh <span class="brand-grad">Ali</span> <em>Image to Text</em></span></a>
+    <button class="drawer-x" id="ittDrawerX" type="button" aria-label="Close menu">&times;</button>
+  </div>
+  <button class="cta-btn drawer-install" id="ittDrawerInstall" type="button"><i class="fa-solid fa-download" aria-hidden="true"></i> Install app</button>
+  <a class="drawer-link" href="#tool">Scanner</a>
+  <a class="drawer-link" href="#how">How it works</a>
+  <a class="drawer-link" href="#features">Features</a>
+  <a class="drawer-link" href="#faq">FAQ</a>
+  <a class="cta-btn drawer-cta" href="#tool">Scan image</a>
+</nav>
+
+<main id="top">
+<!-- ══════ HERO — editorial scan desk ══════ -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="live-dot"></span> Free OCR · English · Urdu · Arabic</p>
+      <h1>Words trapped in a picture? <em>Set them free.</em></h1>
+      <p class="lede">Drop in a screenshot, a photo of a page, or a scanned note — the scanner reads it and hands you clean, editable text. All inside your browser. Nothing is uploaded, ever.</p>
+      <div class="hero-cta">
+        <a class="cta-btn hero-cta-btn" href="#tool"><i class="fa-solid fa-expand" aria-hidden="true"></i> Scan an image</a>
+        <a class="hero-link" href="#how">See how it works</a>
+      </div>
+      <ul class="hero-trust" aria-label="Free, private and lifetime">
+        <li><i class="fa-solid fa-check" aria-hidden="true"></i> 100% free</li>
+        <li><i class="fa-solid fa-check" aria-hidden="true"></i> No sign-up</li>
+        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Nothing uploaded</li>
+        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Lifetime working</li>
+      </ul>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <span class="float-chip chip-lang"><i class="fa-solid fa-language"></i><span class="urdu" dir="rtl" lang="ur">اردو</span> · العربية</span>
+      <div class="scan-card">
+        <div class="scan-head"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="scan-file"><i class="fa-regular fa-image"></i> notes-photo.jpg</span><span class="scan-live"><span class="scan-live-dot"></span>SCANNING</span></div>
+        <div class="scan-progress"><span></span></div>
+        <div class="scan-body">
+          <div class="scan-doc">
+            <p class="doc-title">Chapter 4 — Photosynthesis</p>
+            <p>Plants make their own food using sunlight, water and air. This process is called photosynthesis.</p>
+            <p class="doc-urdu" dir="rtl" lang="ur">علم روشنی ہے، جہالت اندھیرا</p>
+            <span class="beam"></span>
+          </div>
+          <div class="scan-arrow"><i class="fa-solid fa-arrow-right-long"></i></div>
+          <div class="scan-out">
+            <div class="out-head"><span class="out-tag"><i class="fa-solid fa-align-left"></i> Extracted text</span><span class="out-edit"><i class="fa-solid fa-pen"></i> Editable</span></div>
+            <p class="out-title">Chapter 4 — Photosynthesis</p>
+            <p>Plants make their own food using sunlight, water and air…<span class="caret"></span></p>
+            <p class="doc-urdu" dir="rtl" lang="ur">علم روشنی ہے، جہالت اندھیرا</p>
+            <div class="out-foot"><span class="out-words">24 words · ready</span><span class="out-copy"><i class="fa-solid fa-copy"></i> Copy</span></div>
+          </div>
+        </div>
+      </div>
+      <span class="float-chip chip-priv"><i class="fa-solid fa-shield-halved"></i> 100% private — no upload</span>
+      <p class="hero-visual-cap">Image in on the left, editable text out on the right.</p>
+    </div>
+  </div>
+  <div class="wrap"><div class="hero-stats" aria-label="Scanner facts">
+    <div class="stat"><b>3</b><span>languages — English, Urdu &amp; Arabic</span></div>
+    <div class="stat"><b>0</b><span>uploads — reads on your own device</span></div>
+    <div class="stat"><b>∞</b><span>free scans — lifetime, no daily cap</span></div>
+  </div></div>
+</section>
+
+<!-- ══════ SCANNER DESK ══════ -->
+<section class="desk-sec" id="tool">
+  <div class="wrap">
+    <div class="desk-head">
+      <p class="sec-eyebrow">01 · The scanner</p>
+      <h2 class="sec-title">The scan <em>desk</em></h2>
+      <p class="sec-sub">Pick the language, drop the image, press scan. The first scan downloads the reading engine once — after that it is quick.</p>
+    </div>
+
+    <div class="desk">
+      <div class="desk-bar">
+        <span class="desk-bar-label">Language</span>
+        <div class="lang-pills" role="group" aria-label="OCR language">
+          <button type="button" class="lang-pill active" data-lang="eng">English</button>
+          <button type="button" class="lang-pill" data-lang="urd">اردو Urdu</button>
+          <button type="button" class="lang-pill" data-lang="ara">العربية Arabic</button>
+          <button type="button" class="lang-pill" data-lang="eng+urd">English + اردو</button>
+        </div>
+        <span class="desk-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Reads on your device — no upload</span>
+      </div>
+
+      <div class="desk-grid">
+        <!-- Left: image -->
+        <div class="pane pane-img">
+          <div class="pane-head"><span class="pane-step">1</span><h3>Your image</h3><span class="pane-tag" id="imgTag">JPG · PNG · WebP</span></div>
+          <div class="drop" id="dropBox" tabindex="0" role="button" aria-label="Upload an image to extract text">
+            <input type="file" id="fileInput" accept="image/*" hidden>
+            <div class="drop-empty" id="dropEmpty">
+              <span class="drop-ico"><i class="fa-solid fa-expand" aria-hidden="true"></i></span>
+              <p class="drop-big">Drop image here</p>
+              <p class="drop-small">or <b>browse files</b> · or paste with <b>Ctrl + V</b></p>
+              <p class="drop-hint">Clear, straight text reads best.</p>
+              <div class="drop-chips"><span><i class="fa-solid fa-mobile-screen"></i>Screenshot</span><span><i class="fa-solid fa-book-open"></i>Book page</span><span><i class="fa-solid fa-note-sticky"></i>Scanned note</span></div>
+            </div>
+            <div class="drop-filled" id="dropFilled" hidden>
+              <img id="previewImg" alt="Image ready for text extraction">
+              <span class="scan-beam" id="scanBeam" hidden></span>
+            </div>
+          </div>
+          <div class="img-actions" id="imgActions" hidden>
+            <span class="img-name" id="imgName"></span>
+            <button type="button" class="mini-btn" id="changeBtn"><i class="fa-solid fa-rotate" aria-hidden="true"></i> Change</button>
+            <button type="button" class="mini-btn danger" id="removeBtn"><i class="fa-solid fa-trash" aria-hidden="true"></i> Remove</button>
+          </div>
+          <button type="button" class="scan-btn" id="scanBtn" disabled><i class="fa-solid fa-expand" aria-hidden="true"></i> Extract text</button>
+          <div class="progress-wrap" id="progressWrap" hidden>
+            <div class="progress-track"><span class="progress-fill" id="progressFill"></span></div>
+            <p class="progress-txt" id="progressTxt">Preparing scanner…</p>
+          </div>
+        </div>
+
+        <div class="desk-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right-long"></i></div>
+
+        <!-- Right: text -->
+        <div class="pane pane-txt">
+          <div class="pane-head"><span class="pane-step">2</span><h3>Extracted text</h3><span class="pane-tag" id="countTag">0 words · 0 characters</span></div>
+          <div class="paper">
+            <textarea id="resultText" placeholder="Your text will appear here after scanning. You can edit it before copying." aria-label="Extracted text" spellcheck="false"></textarea>
+          </div>
+          <div class="txt-actions">
+            <button type="button" class="act-btn primary" id="copyBtn" disabled><i class="fa-solid fa-copy" aria-hidden="true"></i> Copy text</button>
+            <button type="button" class="act-btn" id="downloadBtn" disabled><i class="fa-solid fa-download" aria-hidden="true"></i> Download .txt</button>
+            <button type="button" class="act-btn ghost" id="clearBtn" disabled><i class="fa-solid fa-eraser" aria-hidden="true"></i> Clear</button>
+          </div>
+          <p class="txt-note"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i> Tip: Urdu and Arabic read right-to-left. If a line looks wrong, scan again with the matching language pill.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ HOW IT WORKS ══════ -->
+<section class="section" id="how">
+  <div class="wrap">
+    <p class="sec-eyebrow">02 · Simple steps</p>
+    <h2 class="sec-title">How it <em>works</em></h2>
+    <p class="sec-sub">Three steps, no account, no waiting room.</p>
+    <div class="how-grid">
+      <div class="how-card"><span class="how-n">1</span><i class="fa-solid fa-image how-ico" aria-hidden="true"></i><h3>Add your image</h3><p>Upload, drag and drop, or paste a screenshot straight from your clipboard. Photos of pages, notes and boards all work.</p></div>
+      <div class="how-card"><span class="how-n">2</span><i class="fa-solid fa-language how-ico" aria-hidden="true"></i><h3>Pick the language</h3><p>English, Urdu, Arabic, or English + Urdu together for mixed pages. Then press Extract text and watch the beam read.</p></div>
+      <div class="how-card"><span class="how-n">3</span><i class="fa-solid fa-copy how-ico" aria-hidden="true"></i><h3>Copy or download</h3><p>Edit the text right on the paper, copy it in one tap, or save it as a .txt file. Word and character count update live.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ FEATURES (bento) ══════ -->
+<section class="section alt" id="features">
+  <div class="wrap">
+    <p class="sec-eyebrow">03 · Features</p>
+    <h2 class="sec-title">Why this <em>scanner</em></h2>
+    <p class="sec-sub">Built for students, teachers and office work in Pakistan.</p>
+    <div class="bento">
+      <div class="bento-card wide ink"><i class="fa-solid fa-language" aria-hidden="true"></i><h3>Urdu &amp; Arabic included</h3><p>Most free OCR tools only read English. This one reads اردو and العربية too — book pages, madrasa notes, signboards and documents, right-to-left handled properly.</p><span class="bento-urdu" dir="rtl" lang="ur">تصویر سے متن نکالیں</span></div>
+      <div class="bento-card"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><h3>Private by design</h3><p>The reading engine runs in your browser. Your image never leaves your phone or computer.</p></div>
+      <div class="bento-card"><i class="fa-solid fa-paste" aria-hidden="true"></i><h3>Paste screenshots</h3><p>Copy any screenshot and press Ctrl + V. No saving files, no hunting in folders.</p></div>
+      <div class="bento-card"><i class="fa-solid fa-pen" aria-hidden="true"></i><h3>Edit before you copy</h3><p>The result sits on lined paper you can type in. Fix a word, then copy the clean version.</p></div>
+      <div class="bento-card"><i class="fa-solid fa-file-lines" aria-hidden="true"></i><h3>Save as .txt</h3><p>Download the extracted text as a plain text file that opens everywhere.</p></div>
+      <div class="bento-card wide lime"><i class="fa-solid fa-infinity" aria-hidden="true"></i><h3>Free, lifetime, no limits</h3><p>No daily cap, no watermark, no sign-up wall. Install it as an app and it keeps working — made by Sheikh Ali Ahmad (Ladla Sheikh) for everyone.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ FAQ ══════ -->
+<section class="section" id="faq">
+  <div class="wrap">
+    <p class="sec-eyebrow">04 · FAQ</p>
+    <h2 class="sec-title">Questions &amp; <em>answers</em></h2>
+    <p class="sec-sub">Privacy, Urdu quality and the first-scan download — answered straight.</p>
+    <div class="faq-grid">
+      <details class="faq"><summary>Is my image uploaded anywhere?</summary><p>No. The OCR engine (Tesseract) runs inside your browser. The first scan downloads the engine and language data once, then your images are read on your own device. Close the tab and the image is gone.</p></details>
+      <details class="faq"><summary>How do I get the best result?</summary><p>Use a clear, straight image with good light and no shadow. Fill the frame with the text, keep the page flat, and pick the right language pill before scanning. Printed text reads much better than handwriting.</p></details>
+      <details class="faq"><summary>Does Urdu text really work?</summary><p>Yes — choose the اردو Urdu pill, or English + اردو for mixed pages. Urdu script is harder for OCR than English, so a sharp, high-contrast image matters even more. Always proofread the result before using it.</p></details>
+      <details class="faq"><summary>Why does the first scan take longer?</summary><p>The first scan downloads the reading engine and the language pack (a few MB). Your browser keeps them cached, so later scans start much faster — and the installed app can work offline after that.</p></details>
+      <details class="faq"><summary>Can I scan a screenshot?</summary><p>Yes. Copy the screenshot, click anywhere on this page and press Ctrl + V (or long-press and paste on mobile where supported). The image lands on the desk ready to scan.</p></details>
+      <details class="faq"><summary>Is it really free forever?</summary><p>Yes. No account, no daily limit, no watermark. It is one of the lifetime tools by Sheikh Ali Ahmad (Ladla Sheikh) — free for students, teachers and everyone.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ══════ FOOTER ══════ -->
+<footer class="footer">
+  <div class="wrap"><div class="foot-card">
+    <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="#top"><span class="brand-mark"><img src="icons/icon-192.png" alt="" width="34" height="34" onerror="this.remove()"><b>IT</b></span><span class="brand-txt">Sheikh <span class="brand-grad">Ali</span> <em>Image to Text</em></span></a>
+      <p>Free image to text OCR in English, Urdu and Arabic — right in your browser, no upload. Made by <b>Sheikh Ali Ahmad (Ladla Sheikh)</b>.</p>
+      <div class="soc"><a href="https://www.youtube.com/@ladla.sheikh.2402" target="_blank" rel="noopener" aria-label="YouTube"><i class="fab fa-youtube"></i></a><a href="https://t.me/+94FrpOJan0plZGQ0" target="_blank" rel="noopener" aria-label="Telegram"><i class="fab fa-telegram"></i></a><a href="https://whatsapp.com/channel/0029Vao1lnR1nozDF8jBNh3B" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a></div>
+    </div>
+    <div class="foot-col foot-more">
+      <h4>More tools</h4>
+      <a href="https://image-to-link-gen-by-ladla-sheikh.vercel.app/">Image to Link</a><a href="https://image-compressor-by-sheikhali.vercel.app/">Image Compressor</a><a href="https://pdf-maker-by-sheikhali.vercel.app/">PDF Maker</a><a href="https://image-resizer-by-sheikhali.vercel.app/">Image Resizer</a><a href="https://favicon-generator-by-sheikhali.vercel.app/">Favicon Generator</a><a href="https://qr-code-generator-by-sheikhali.vercel.app/">QR Code Generator</a><a href="https://pdf-merge-split-by-sheikhali.vercel.app/">PDF Merge &amp; Split</a><a href="https://color-palette-gradient-by-sheikhali.vercel.app/">Color Palette &amp; Gradient</a><a href="https://cv-maker-by-sheikhali.vercel.app/">CV Maker</a>
+    </div>
+    <div class="foot-col foot-related">
+      <h4>Text tools</h4>
+      <a href="#tool">Image to text</a><a href="#tool">Urdu OCR</a><a href="#tool">Arabic OCR</a><a href="#tool">Screenshot to text</a><a href="#features">Download .txt</a>
+    </div>
+    <div class="foot-col foot-contact">
+      <h4>Get in touch</h4>
+      <span class="contact-row"><span class="ci" aria-hidden="true"><i class="fa-solid fa-location-dot"></i></span><span>Okara, Pakistan</span></span><a class="contact-row" href="mailto:ladlasheikh2402@gmail.com"><span class="ci" aria-hidden="true"><i class="fa-solid fa-envelope"></i></span><span>ladlasheikh2402@gmail.com</span></a><a class="contact-row" href="tel:+923143702270"><span class="ci" aria-hidden="true"><i class="fa-solid fa-phone"></i></span><span>+92 314 3702270</span></a>
+    </div>
+  </div>
+  <div class="foot-base">
+    <div class="foot-base-in">
+      <span>© 2026 Image to Text by Sheikh Ali. All rights reserved.</span>
+      <span>Made with ❤️ and Passion 😎</span>
+    </div>
+  </div>
+  </div></div>
+</footer>
+
+<!-- ══════ INSTALL MODAL ══════ -->
+<div class="itt-modal" id="ittPwaModal" role="dialog" aria-modal="true" aria-labelledby="ittPwaTitle" hidden>
+  <div class="itt-card">
+    <div class="sc-frame">
+      <button class="itt-x" id="ittPwaX" type="button" aria-label="Close">&times;</button>
+      <div class="sc-brand"><span class="rule"></span><span>✦</span><span>Ladla Sheikh</span><span class="rule right"></span></div>
+      <div class="itt-logo-wrap"><img src="icons/icon-192.png" alt="Ladla Sheikh — Image to Text" width="92" height="92"><span class="itt-badge"><i class="fa-solid fa-download" aria-hidden="true"></i></span></div>
+      <p class="sc-eyebrow">Free · No Play Store needed</p>
+      <h2 id="ittPwaTitle">Install Image to Text</h2>
+      <p class="itt-sub">Your pocket scanner, now as an app on your home screen.</p>
+      <ul class="sc-list">
+        <li><i class="fa-solid fa-bolt"></i><span><b>Opens in a tap</b> — no browser, no address bar</span></li>
+        <li><i class="fa-solid fa-wifi"></i><span><b>Works offline</b> — scan pages even without internet</span></li>
+        <li><i class="fa-solid fa-language"></i><span><b>English + Urdu + Arabic</b> — text from any picture</span></li>
+      </ul>
+      <div class="itt-ios" id="ittPwaIos" hidden><b>iPhone / iPad:</b><br>1. Tap <b>Share</b> (the square with an arrow) in Safari.<br>2. Tap <b>Add to Home Screen</b>, then <b>Add</b>.</div>
+      <p class="itt-steps" id="ittPwaManual" hidden>Open your browser menu and choose <b>Install app</b> or <b>Add to Home Screen</b>.</p>
+      <div class="sc-actions">
+        <button class="sc-continue" id="ittPwaInstall" type="button"><i class="fa-solid fa-download" aria-hidden="true"></i><span>Install app</span></button>
+        <button class="sc-cancel" id="ittPwaLater" type="button">Maybe later</button>
+      </div>
+      <p class="sc-legal">Tapping Install opens Chrome's official install popup — that is where the app actually installs.</p>
+      <div class="sc-foot"><i class="fa-solid fa-lock"></i><span>100% free · No account needed</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="protect.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
