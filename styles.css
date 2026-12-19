@@ -1105,3 +1105,7 @@ html[data-theme="dark"] .drop{background:linear-gradient(165deg,#121024,#0D0B1E)
 @media(max-width:640px){.section{padding:58px 0}.hero{padding:46px 0 44px}.desk-sec{padding-bottom:62px}.stat{padding:16px}.how-card,.bento-card{padding:24px 20px}}
 @media(prefers-reduced-motion:reduce){.stat,.how-card,.bento-card,.faq{transition:none}.stat:hover,.how-card:hover,.bento-card:hover,.faq:hover{transform:none}}
 
+/* Hidden scrollbars — scrolling still works, bar not shown (2026-12-19) */
+html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important;scrollbar-gutter:auto!important}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
+*::-webkit-scrollbar-thumb,*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent!important;border:0!important}
