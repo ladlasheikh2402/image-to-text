@@ -1,5 +1,5 @@
 /* Image to Text by Sheikh Ali — service worker (cache-first, same-origin only). */
-const CACHE_NAME = 'image-to-text-v23';
+const CACHE_NAME = 'image-to-text-v24';
 /* Scanner engine + language packs (~11MB) ka alag cache: tool update honay
    par ye delete nahi hota, warna har update ke baad pehli scan phir slow. */
 const TESS_CACHE = 'image-to-text-tesseract-v1';

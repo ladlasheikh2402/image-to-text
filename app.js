@@ -476,7 +476,7 @@
     var conf = data && typeof data.confidence === 'number' ? data.confidence : 50;
     if (!text) {
       /* English pass khaali — script pic ho sakti hai, dono try karo */
-      return runPass('urd+ara', image, 3).then(function (a) {
+      return runPass('urd', image, 3).then(function (a) {
         if (a && a.text && a.conf >= 55) return a.text;
         return runPass('hin', image, 3).then(function (h) {
           return (h && h.text) || (a && a.text) || text;
@@ -525,10 +525,17 @@
     /* Script shak: Urdu/Arabic phir Hindi pass, behtareen chuno/merge karo */
     setProgress(88, 'Language pehchan kar confirm kar raha hai…');
     var altResults = [];
-    return runPass('urd+ara', image, 3).then(function (a) {
+    /* Urdu aur Arabic alag alag pass: mila kar chalane se Arabic mein
+       Urdu haroof (جھ) ghus jatay thay. Dono mein se behtar chuna jata hai. */
+    return runPass('urd', image, 3).then(function (a) {
       if (a && a.text) altResults.push(a);
-      /* Urdu/Arabic pakka mil gaya to Hindi pass ki zaroorat nahi */
-      if (a && scriptCounts(a.text).arabic >= 20 && a.conf >= 80) return null;
+      return runPass('ara', image, 3);
+    }).then(function (a) {
+      if (a && a.text) altResults.push(a);
+      var strongArabic = altResults.some(function (r) {
+        return scriptCounts(r.text).arabic >= 20 && r.conf >= 80;
+      });
+      if (strongArabic) return null;
       return runPass('hin', image, 3).then(function (h) { if (h && h.text) altResults.push(h); });
     }).then(function () {
       var chosen = null;
