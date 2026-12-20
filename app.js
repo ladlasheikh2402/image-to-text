@@ -70,93 +70,98 @@
       resultText = $('resultText'), countTag = $('countTag'),
       copyBtn = $('copyBtn'), downloadBtn = $('downloadBtn'), clearBtn = $('clearBtn');
 
-  var currentFile = null, currentUrl = null, lang = 'eng', scanning = false;
+  var currentFile = null, currentUrl = null, scanning = false;
+  /* Auto detect: koi language select nahi. Aik hi pass English + Urdu +
+     Arabic + Hindi parhta hai (Google Lens jaisa tajurba, browser ke andar).
+     Pehli scan par packs ~7MB aik dafa download, phir cached. */
+  var AUTO_LANG = 'eng+urd+ara+hin';
+  /* Engine + packs apni hi web se (same domain) — bahir ke CDN par
+     depend nahi, is liye user ke network par CDN slow/block ho to bhi
+     scan chalta hai. Pehli scan ke baad browser cache kar leta hai. */
+  var TESS_BASE = new URL('tesseract/', document.baseURI).href;
+  function tessOpts(logger) {
+    return {
+      workerPath: TESS_BASE + 'worker.min.js',
+      corePath: TESS_BASE,
+      langPath: TESS_BASE.replace(/\/$/, ''),
+      gzip: true,
+      logger: logger || function () {}
+    };
+  }
 
-  /* ── Languages: quick pills + searchable All-languages list (75+) ──
-     Codes = asal Tesseract traineddata (tessdata 4.0.0 par verify).
-     [tesseract code, naam, translate ISO] */
-  var LANGS = [
-    ['auto','Auto detect (English + Urdu + Arabic)','auto'],
-    ['eng','English','en'],['urd','Urdu اردو','ur'],['ara','Arabic العربية','ar'],
-    ['hin','Hindi हिन्दी','hi'],['pus','Pashto پښتو','ps'],['snd','Sindhi سنڌي','sd'],
-    ['pan','Punjabi ਪੰਜਾਬੀ','pa'],['fas','Persian فارسی','fa'],['ben','Bengali বাংলা','bn'],
-    ['tam','Tamil தமிழ்','ta'],['tel','Telugu తెలుగు','te'],['guj','Gujarati ગુજરાતી','gu'],
-    ['mar','Marathi मराठी','mr'],['nep','Nepali नेपाली','ne'],['mal','Malayalam മലയാളം','ml'],
-    ['kan','Kannada ಕನ್ನಡ','kn'],['sin','Sinhala සිංහල','si'],['asm','Assamese অসমীয়া','as'],
-    ['ori','Odia ଓଡ଼ିଆ','or'],['san','Sanskrit संस्कृत','sa'],['chi_sim','Chinese Simplified 简体中文','zh-CN'],
-    ['chi_tra','Chinese Traditional 繁體中文','zh-TW'],['jpn','Japanese 日本語','ja'],['kor','Korean 한국어','ko'],
-    ['tha','Thai ไทย','th'],['vie','Vietnamese Tiếng Việt','vi'],['ind','Indonesian','id'],
-    ['msa','Malay','ms'],['tgl','Filipino / Tagalog','tl'],['fra','French Français','fr'],
-    ['deu','German Deutsch','de'],['spa','Spanish Español','es'],['ita','Italian Italiano','it'],
-    ['por','Portuguese Português','pt'],['rus','Russian Русский','ru'],['tur','Turkish Türkçe','tr'],
-    ['nld','Dutch Nederlands','nl'],['pol','Polish Polski','pl'],['ukr','Ukrainian Українська','uk'],
-    ['heb','Hebrew עברית','he'],['ell','Greek Ελληνικά','el'],['ron','Romanian Română','ro'],
-    ['ces','Czech Čeština','cs'],['swe','Swedish Svenska','sv'],['dan','Danish Dansk','da'],
-    ['fin','Finnish Suomi','fi'],['nor','Norwegian Norsk','no'],['hun','Hungarian Magyar','hu'],
-    ['bul','Bulgarian Български','bg'],['hrv','Croatian Hrvatski','hr'],['srp','Serbian Српски','sr'],
-    ['srp_latn','Serbian Latin','sr'],['slk','Slovak Slovenčina','sk'],['slv','Slovenian Slovenščina','sl'],
-    ['lit','Lithuanian Lietuvių','lt'],['lav','Latvian Latviešu','lv'],['est','Estonian Eesti','et'],
-    ['cat','Catalan Català','ca'],['swa','Swahili Kiswahili','sw'],['amh','Amharic አማርኛ','am'],
-    ['kat','Georgian ქართული','ka'],['hye','Armenian Հայերեն','hy'],['aze','Azerbaijani','az'],
-    ['kaz','Kazakh Қазақша','kk'],['uzb','Uzbek','uz'],['mon','Mongolian Монгол','mn'],
-    ['bod','Tibetan བོད་སྐད','bo'],['lao','Lao ລາວ','lo'],['khm','Khmer ខ្មែរ','km'],
-    ['mya','Myanmar မြန်မာ','my'],['kir','Kyrgyz Кыргызча','ky'],['tgk','Tajik Тоҷикӣ','tg'],
-    ['uig','Uyghur ئۇيغۇرچە','ug'],['kmr','Kurdish Kurmancî','ku'],['div','Dhivehi ދިވެހި','dv'],
-    ['syr','Syriac ܣܘܪܝܐ','syr'],['bel','Belarusian Беларуская','be'],['bos','Bosnian Bosanski','bs'],
-    ['sqi','Albanian Shqip','sq'],['mkd','Macedonian Македонски','mk'],['mlt','Maltese Malti','mt'],
-    ['gle','Irish Gaeilge','ga'],['eus','Basque Euskara','eu'],['glg','Galician Galego','gl'],
-    ['isl','Icelandic Íslenska','is'],['afr','Afrikaans','af'],['hat','Haitian Creole','ht'],
-    ['jav','Javanese Basa Jawa','jv'],['ceb','Cebuano','ceb'],['epo','Esperanto','eo'],
-    ['lat','Latin','la'],['yid','Yiddish ייִדיש','yi'],['yor','Yoruba','yo']
-  ];
-  var RTL = { urd:1, ara:1, fas:1, pus:1, snd:1, uig:1, heb:1, syr:1, div:1, yid:1 };
-  var srcIso = 'en';
-  function setLang(code, label, iso) {
-    lang = code === 'auto' ? 'eng+urd+ara' : code;
-    srcIso = iso || 'auto';
-    resultText.classList.toggle('rtl', !!RTL[code]);
-    $('langMoreTxt').textContent = label || 'All languages';
-    toast('Language: ' + (label || code) + ' — pehli bar pack download hoga');
+  /* ── Auto language detect ──
+     Nikle huwe text ke script se language pehchani jati hai:
+     Arabic-script + Urdu haroof = Urdu, warna Arabic; Devanagari = Hindi;
+     Latin = English. Yehi pehchan RTL aur translate source ke liye hai. */
+  var srcIso = 'auto';
+  function detectLanguage(text) {
+    var arabic = (text.match(/[\u0600-\u06FF]/g) || []).length;
+    var deva = (text.match(/[\u0900-\u097F]/g) || []).length;
+    var latin = (text.match(/[A-Za-z]/g) || []).length;
+    var urduChars = (text.match(/[ٹڈڑےھںۓ]/g) || []).length;
+    var total = arabic + deva + latin;
+    if (!total) return { label: 'Auto detected', iso: 'auto', rtl: false };
+    var parts = [];
+    if (latin / total > 0.18) parts.push({ label: 'English', iso: 'en', n: latin });
+    if (arabic / total > 0.18) parts.push(urduChars > 0
+      ? { label: 'اردو Urdu', iso: 'ur', n: arabic }
+      : { label: 'العربية Arabic', iso: 'ar', n: arabic });
+    if (deva / total > 0.18) parts.push({ label: 'Hindi', iso: 'hi', n: deva });
+    if (!parts.length) parts.push({ label: 'Auto detected', iso: 'auto', n: total });
+    parts.sort(function (a, b) { return b.n - a.n; });
+    return {
+      label: parts.map(function (x) { return x.label; }).join(' + '),
+      iso: parts.length === 1 ? parts[0].iso : 'auto',
+      rtl: arabic > latin && arabic >= deva
+    };
   }
-  document.querySelectorAll('.lang-pill[data-lang]').forEach(function (pill) {
-    pill.addEventListener('click', function () {
-      document.querySelectorAll('.lang-pill').forEach(function (p) { p.classList.remove('active'); });
-      pill.classList.add('active');
-      var code = pill.getAttribute('data-lang');
-      var found = LANGS.filter(function (l) { return l[0] === code; })[0];
-      setLang(code, found ? found[1] : pill.textContent.trim(), found ? found[2] : (code === 'eng+urd' ? 'auto' : 'auto'));
-    });
-  });
-  /* Searchable dropdown */
-  var langPanel = $('langPanel'), langList = $('langList'), langSearch = $('langSearch'), langMoreBtn = $('langMoreBtn');
-  function renderLangList(q) {
-    q = (q || '').toLowerCase();
-    langList.innerHTML = '';
-    LANGS.forEach(function (l) {
-      if (q && l[1].toLowerCase().indexOf(q) === -1 && l[0].indexOf(q) === -1) return;
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'lang-opt'; b.setAttribute('role', 'option');
-      b.textContent = l[1];
-      b.addEventListener('click', function () {
-        document.querySelectorAll('.lang-pill').forEach(function (p) { p.classList.remove('active'); });
-        langMoreBtn.classList.add('active');
-        setLang(l[0], l[1], l[2]);
-        langPanel.hidden = true; langMoreBtn.setAttribute('aria-expanded', 'false');
+  function paintDetected(text) {
+    var d = detectLanguage(text);
+    srcIso = d.iso;
+    resultText.classList.toggle('rtl', d.rtl);
+    var chip = $('detectedChip');
+    if (chip) { chip.hidden = false; chip.textContent = 'Detected: ' + d.label; }
+    return d;
+  }
+  function clearDetected() {
+    srcIso = 'auto';
+    resultText.classList.remove('rtl');
+    var chip = $('detectedChip');
+    if (chip) { chip.hidden = true; chip.textContent = ''; }
+  }
+
+  /* Confirm pass: pehla auto pass script pehchanta hai, phir usi script ka
+     khaas pass khud chal kar result saaf karta hai. User kuch select nahi
+     karta. Mixed English+Urdu par combo result hi rehta hai. */
+  function refineResult(text) {
+    var arabic = (text.match(/[\u0600-\u06FF]/g) || []).length;
+    var deva = (text.match(/[\u0900-\u097F]/g) || []).length;
+    var latin = (text.match(/[A-Za-z]/g) || []).length;
+    var total = arabic + deva + latin;
+    if (!total) return Promise.resolve(text);
+    if (deva / total >= 0.5) {
+      setProgress(88, 'Hindi confirm kar raha hai…');
+      return Tesseract.recognize(currentFile, 'hin', tessOpts()).then(function (r) {
+        var t = (r && r.data && r.data.text ? r.data.text : '').trim();
+        return t || text;
+      }).catch(function () { return text; });
+    }
+    if (arabic / total >= 0.6 && latin / total < 0.2) {
+      setProgress(88, 'Urdu / Arabic confirm kar raha hai…');
+      return Promise.all([
+        Tesseract.recognize(currentFile, 'urd', tessOpts()).catch(function () { return null; }),
+        Tesseract.recognize(currentFile, 'ara', tessOpts()).catch(function () { return null; })
+      ]).then(function (rs) {
+        var urdT = rs[0] && rs[0].data ? rs[0].data.text.trim() : '';
+        var araT = rs[1] && rs[1].data ? rs[1].data.text.trim() : '';
+        /* Urdu ke khaas haroof (ے ٹ ڈ ڑ ں) hon to Urdu, warna Arabic */
+        var urduMarks = (urdT.match(/[ےٹڈڑںۓ]/g) || []).length;
+        if (urduMarks >= 1 && urdT) return urdT;
+        return araT || urdT || text;
       });
-      langList.appendChild(b);
-    });
-    if (!langList.children.length) langList.innerHTML = '<p class="lang-none">Language nahi mili — naam dobara likhein</p>';
+    }
+    return Promise.resolve(text);
   }
-  renderLangList('');
-  langMoreBtn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    langPanel.hidden = !langPanel.hidden;
-    langMoreBtn.setAttribute('aria-expanded', langPanel.hidden ? 'false' : 'true');
-    if (!langPanel.hidden) { langSearch.value = ''; renderLangList(''); langSearch.focus(); }
-  });
-  langSearch.addEventListener('input', function () { renderLangList(langSearch.value); });
-  langPanel.addEventListener('click', function (e) { e.stopPropagation(); });
-  document.addEventListener('click', function () { langPanel.hidden = true; langMoreBtn.setAttribute('aria-expanded', 'false'); });
 
   /* ── Translate (optional, default OFF) ──
      Off = sirf extracted text, sab private. On = sirf text free
@@ -195,7 +200,9 @@
       return t;
     });
   }
+  var trSeq = 0;
   function doTranslate() {
+    var mySeq = ++trSeq;
     var text = resultText.value.trim();
     if (!text) { toast('Pehle text extract karein, phir translate'); return; }
     var to = trTarget.value, from = srcIso || 'auto';
@@ -206,20 +213,22 @@
     var chain = Promise.resolve();
     chunks.forEach(function (c) {
       chain = chain.then(function () {
-        return trMyMemory(c, from === 'auto' ? 'en' : from, to)
-          .catch(function () { return trFallback(c, from, to); })
+        return trFallback(c, from, to)
+          .catch(function () { return trMyMemory(c, from === 'auto' ? 'en' : from, to); })
           .then(function (t) { out.push(t); });
       });
     });
     chain.then(function () {
+      if (mySeq !== trSeq) return; /* purani translation nayi ko overwrite na kare */
       trResult.value = out.join('');
       trResult.classList.toggle('rtl', ['ur','ar','fa','ps','sd','he'].indexOf(to) !== -1);
       trCopy.disabled = !trResult.value.trim();
       toast('Translation ready ✦');
     }).catch(function () {
+      if (mySeq !== trSeq) return;
       trNote.textContent = 'Free translation ki aaj ki limit khatam ho gayi hai ya service jawab nahi de rahi — kuch dair baad dobara try karein. Extracted text upar mehfooz hai.';
       toast('Translation nahi ho saka — limit ya internet check karein');
-    }).then(function () { trBtn.disabled = false; });
+    }).then(function () { if (mySeq === trSeq) trBtn.disabled = false; });
   }
   trBtn.addEventListener('click', doTranslate);
   trTarget.addEventListener('change', function () { if (trToggle.checked && resultText.value.trim()) doTranslate(); });
@@ -244,7 +253,11 @@
     imgActions.hidden = false;
     imgName.textContent = file.name || 'Pasted image';
     scanBtn.disabled = false;
-    toast('Image ready — press Extract text ✦');
+    /* Nayi pic = purana text/translation saaf, phir auto scan (Lens jaisa) */
+    resultText.value = ''; trResult.value = ''; trCopy.disabled = true;
+    clearDetected(); paintCount();
+    toast('Image ready — text nikaal raha hoon ✦');
+    setTimeout(function () { startScan(); }, 350);
   }
   function removeImage() {
     if (currentUrl) URL.revokeObjectURL(currentUrl);
@@ -255,6 +268,8 @@
     imgActions.hidden = true;
     scanBtn.disabled = true;
     fileInput.value = '';
+    resultText.value = ''; trResult.value = ''; trCopy.disabled = true;
+    clearDetected(); paintCount();
   }
 
   dropBox.addEventListener('click', function (e) {
@@ -312,10 +327,11 @@
   }
 
   /* ── Scan (asal OCR) ── */
-  scanBtn.addEventListener('click', function () {
+  scanBtn.addEventListener('click', startScan);
+  function startScan() {
     if (!currentFile || scanning) return;
     if (typeof Tesseract === 'undefined') {
-      toast('Scanner engine load nahi huwa — internet check kar ke dobara try karein');
+      toast('Scanner engine load nahi huwa — page refresh kar ke dobara try karein');
       return;
     }
     scanning = true;
@@ -327,41 +343,43 @@
     var scanTimeout = new Promise(function (_, reject) {
       setTimeout(function () { reject(new Error('timeout')); }, 180000);
     });
-    Promise.race([Tesseract.recognize(currentFile, lang, {
-      logger: function (m) {
+    Promise.race([Tesseract.recognize(currentFile, AUTO_LANG, tessOpts(function (m) {
         if (!m || typeof m.progress !== 'number') return;
         var pct = Math.round(m.progress * 100);
         if (m.status === 'loading tesseract core' || m.status === 'initializing tesseract') {
           setProgress(5 + pct * 0.15, 'Loading scanner engine… ' + pct + '%');
         } else if (m.status === 'loading language traineddata') {
-          setProgress(20 + pct * 0.35, 'Loading language pack… ' + pct + '%');
+          setProgress(20 + pct * 0.35, 'Auto-detect packs load ho rahe hain… ' + pct + '%');
         } else if (m.status === 'initializing api') {
           setProgress(58, 'Preparing to read…');
         } else if (m.status === 'recognizing text') {
-          setProgress(60 + pct * 0.4, 'Reading text… ' + pct + '%');
+          setProgress(60 + pct * 0.4, 'Language pehchan kar text parh raha hai… ' + pct + '%');
         }
-      }
-    }), scanTimeout]).then(function (res) {
-      var text = (res && res.data && res.data.text ? res.data.text : '').trim();
+      })), scanTimeout]).then(function (res) {
+      var first = (res && res.data && res.data.text ? res.data.text : '').trim();
+      return first ? refineResult(first) : first;
+    }).then(function (text) {
       setProgress(100, 'Done ✦');
       if (text) {
         resultText.value = text;
         paintCount();
-        toast('Text extracted ✦');
+        var det = paintDetected(text);
+        toast('Text extracted ✦ ' + det.label);
         resultText.focus();
         if (trToggle.checked) doTranslate();
       } else {
-        toast('No text found — clearer image ya doosri language try karein');
+        resultText.value = ''; paintCount(); clearDetected();
+        toast('No text found — saaf, seedhi image try karein');
       }
     }).catch(function () {
-      toast('Scan nahi ho saka — internet check kar ke dobara try karein');
+      toast('Scan nahi ho saka — dobara try karein, image saaf aur seedhi ho');
     }).then(function () {
       scanning = false;
       scanBtn.disabled = !currentFile;
       scanBeam.hidden = true;
       setTimeout(function () { progressWrap.hidden = true; }, 900);
     });
-  });
+  }
 
   /* ── Copy ── */
   copyBtn.addEventListener('click', function () {
@@ -402,6 +420,8 @@
 
   clearBtn.addEventListener('click', function () {
     resultText.value = '';
+    trResult.value = ''; trCopy.disabled = true;
+    clearDetected();
     paintCount();
     toast('Text cleared');
   });
@@ -424,9 +444,11 @@
     }
     function updateHeaderBtn() {
       if (!headerBtn) return;
-      /* visibility se hide, display:none nahi — header layout na hilay */
-      headerBtn.hidden = false;
-      headerBtn.classList.toggle('itt-reserve', !!(standalone || installedFlag() || (!dip && !ios)));
+      /* Install hamesha visible (mobile navbar included) jab tak app
+         installed na ho — invisible reserve button header right mein
+         khaali space chorta tha. Installed ho to pura remove, koi gap nahi. */
+      headerBtn.hidden = !!(standalone || installedFlag());
+      headerBtn.classList.remove('itt-reserve');
     }
 
     var visits = 0;
