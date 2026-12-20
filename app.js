@@ -461,6 +461,34 @@
     var symbols = (t.match(/[^\w\s.,!?'"()\-:;\/&%]/g) || []).length;
     return vowelless >= 1 || avgLen <= 4 || symbols / t.length > 0.15;
   }
+  /* ── Urdu/Arabic/Hindi pass ke liye saaf image ──
+     Nastaliq poster (rangdar background, sajawati font) par asal pic
+     seedhi denay se Urdu model bohat kamzor parhta tha, aur lambay
+     document wali 3000px upscale to aur kharab kar deti thi (asal poster
+     test: orig 2x conf 36, contrast 1.5x conf 40 aur saari lines aayin).
+     Script pass ke liye grayscale + contrast stretch (size wahi, taake
+     line coordinates English pass se miltay rahen). */
+  function scriptCanvas(src) {
+    try {
+      if (!src || src.tagName !== 'CANVAS') return src;
+      var scale = 1;
+      var c = document.createElement('canvas');
+      c.width = src.width;
+      c.height = src.height;
+      var x = c.getContext('2d');
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+      x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+      x.drawImage(src, 0, 0, c.width, c.height);
+      var img = x.getImageData(0, 0, c.width, c.height), d = img.data;
+      for (var i = 0; i < d.length; i += 4) {
+        var l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        l = Math.max(0, Math.min(255, (l - 128) * 1.6 + 128));
+        d[i] = d[i + 1] = d[i + 2] = l;
+      }
+      x.putImageData(img, 0, 0);
+      return c;
+    } catch (e) { return src; }
+  }
   function runPass(lang, img, psm) {
     return ensureWorker(lang).then(function (w) {
       return w.setParameters({ tessedit_pageseg_mode: String(psm || 3), preserve_interword_spaces: '1' })
@@ -476,9 +504,10 @@
     var conf = data && typeof data.confidence === 'number' ? data.confidence : 50;
     if (!text) {
       /* English pass khaali — script pic ho sakti hai, dono try karo */
-      return runPass('urd', image, 3).then(function (a) {
-        if (a && a.text && a.conf >= 55) return a.text;
-        return runPass('hin', image, 3).then(function (h) {
+      var sImg = scriptCanvas(image);
+      return runPass('urd', sImg, 3).then(function (a) {
+        if (a && a.text && a.conf >= 40) return a.text;
+        return runPass('hin', sImg, 3).then(function (h) {
           return (h && h.text) || (a && a.text) || text;
         });
       });
@@ -527,16 +556,17 @@
     var altResults = [];
     /* Urdu aur Arabic alag alag pass: mila kar chalane se Arabic mein
        Urdu haroof (جھ) ghus jatay thay. Dono mein se behtar chuna jata hai. */
-    return runPass('urd', image, 3).then(function (a) {
+    var sImg = scriptCanvas(image);
+    return runPass('urd', sImg, 3).then(function (a) {
       if (a && a.text) altResults.push(a);
-      return runPass('ara', image, 3);
+      return runPass('ara', sImg, 3);
     }).then(function (a) {
       if (a && a.text) altResults.push(a);
       var strongArabic = altResults.some(function (r) {
         return scriptCounts(r.text).arabic >= 20 && r.conf >= 80;
       });
       if (strongArabic) return null;
-      return runPass('hin', image, 3).then(function (h) { if (h && h.text) altResults.push(h); });
+      return runPass('hin', sImg, 3).then(function (h) { if (h && h.text) altResults.push(h); });
     }).then(function () {
       var chosen = null;
       altResults.forEach(function (a) {
@@ -547,8 +577,11 @@
       });
       if (chosen) {
         var a = chosen.a;
-        /* Pure script pic: alt result hi asal hai */
-        if (a.conf >= conf + 8 || sc.latin < 30) return a.text;
+        /* Pure script pic: alt result hi asal hai. English pass kamzor
+           ho (poster par conf 34 garble) to latin haroof gin kar English
+           nahi rakhtay — Urdu poster ka asal text script pass mein hai. */
+        if (a.conf >= conf + 8 || sc.latin < 30 || conf < 55 ||
+            chosen.scriptLetters >= sc.latin) return a.text;
         /* Mixed pic: script lines ko garble English lines ki jagah rakho */
         var merged = lines.slice();
         var changed = false;
@@ -556,7 +589,7 @@
           var at = (al.text || '').trim();
           var asc2 = scriptCounts(at);
           if (!al.bbox || asc2.arabic + asc2.deva < 3) return;
-          if (typeof al.confidence === 'number' && al.confidence < 68) return;
+          if (typeof al.confidence === 'number' && al.confidence < 45) return;
           var bestIdx = -1, bestOverlap = 0;
           merged.forEach(function (el, idx) {
             var ov = Math.min(el.bbox.y1, al.bbox.y1) - Math.max(el.bbox.y0, al.bbox.y0);
