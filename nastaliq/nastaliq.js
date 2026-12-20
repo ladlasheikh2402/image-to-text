@@ -66,7 +66,7 @@
 
   function boxesFromProb(prob, dw, dh, W, H) {
     var mask = new Uint8Array(dw * dh);
-    for (var i = 0; i < prob.length; i++) mask[i] = prob[i] > 0.3 ? 1 : 0;
+    for (var i = 0; i < prob.length; i++) mask[i] = prob[i] > 0.22 ? 1 : 0;
     var label = new Int32Array(dw * dh);
     var boxes = [], cur = 0, stack = [];
     for (var s = 0; s < mask.length; s++) {
@@ -87,9 +87,9 @@
         }
       }
       var w = maxX - minX + 1, h = maxY - minY + 1;
-      if (area < 40 || w < 12 || h < 8) continue;
+      if (area < 22 || w < 9 || h < 6) continue;
       var score = sum / area;
-      if (score < 0.45) continue;
+      if (score < 0.36) continue;
       var ex = Math.max(4, h * 0.35), ey = Math.max(3, h * 0.22);
       boxes.push({
         x0: Math.max(0, (minX - ex) * W / dw), y0: Math.max(0, (minY - ey) * H / dh),
@@ -107,7 +107,7 @@
     var padY = Math.round(bh * 0.18);
     /* Width cap: bohat lambi line ko halka squeeze — compute kam,
        parhai par farq nahi (asal poster test) */
-    var nw = Math.min(1024, Math.max(16, Math.round(bw * 96 / (bh + 2 * padY))));
+    var nw = Math.min(1280, Math.max(16, Math.round(bw * 96 / (bh + 2 * padY))));
     var c = document.createElement('canvas'); c.width = nw + 32; c.height = 96;
     var x = c.getContext('2d', { willReadFrequently: true });
     x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, 96);
@@ -201,7 +201,7 @@
   function recognizeAll(env, canvas, boxes, invert) {
     function estW(b) {
       var bw = b.x1 - b.x0, bh = b.y1 - b.y0;
-      return Math.min(1024, Math.max(16, bw * 96 / (bh * 1.36))) + 32;
+      return Math.min(1280, Math.max(16, bw * 96 / (bh * 1.36))) + 32;
     }
     var order = boxes.map(function (b, i) { return i; })
       .sort(function (a, b) { return estW(boxes[a]) - estW(boxes[b]); });
@@ -252,7 +252,7 @@
               var best = first[i];
               if (second && second[i] && second[i].conf > best.conf) best = second[i];
               var text = logical(best.text);
-              if (text && best.conf >= 0.42) {
+              if (text && best.conf >= 0.34) {
                 results.push({ text: text, conf: best.conf, bbox: box });
               }
             });

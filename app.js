@@ -528,23 +528,136 @@
     setProgress(89, 'Nastaliq model text parh raha hai…');
     return window.NastaliqOCR.run(image, function (msg) { setProgress(91, msg); })
       .then(function (r) {
-        if (r && r.text && scriptCounts(r.text).arabic >= 20 && r.conf >= 55) return r;
+        if (r && r.text && scriptCounts(r.text).arabic >= 12 && r.conf >= 45) return r;
         return null;
       }).catch(function () { return null; });
+  }
+  /* ── Urdu/Arabic ensemble ──
+     Asal test (2026-12-20): saaf Urdu/Arabic print par Tesseract
+     (urd/ara) haroof bilkul sahi parhta hai lekin spaces mila deta hai
+     ("روشنیہے", "العلمنور"); Nastaliq model spaces sahi deta hai lekin
+     kuch haroof tor deta hai ("ہے" -> "ي", "ظلام" -> "ظلاح") aur us ki
+     confidence bhi zyada aati hai — akela Nastaliq chunne se saaf text
+     bhi ghalat ho raha tha. Sajawati Nastaliq poster par ulta hai:
+     Tesseract garble (conf ~40), Nastaliq behtar (conf ~87).
+     Hal: teeno pass chala kar compare karo — Tesseract saaf ho
+     (conf >= 72) to us ke haroof + Nastaliq ki spacing (alignment se),
+     warna Nastaliq result. Urdu haroof (ے ھ ٹ ڈ ڑ ں) hon to urd pass,
+     warna ara pass. */
+  function alignSpaces(chosen, ref) {
+    var a = chosen.replace(/\s+/g, ''), b = ref.replace(/\s+/g, '');
+    if (!a || !b || Math.abs(a.length - b.length) > Math.max(3, a.length * 0.25)) return chosen;
+    /* b mein space kahan hai, alignment se a par wahi jagah space lagao */
+    var refSpaces = [], pos = 0;
+    ref.split('').forEach(function (ch) {
+      if (ch === ' ') refSpaces.push(pos); else pos++;
+    });
+    if (!refSpaces.length) return chosen;
+    var n = a.length, m = b.length, dp = [], i, j;
+    for (i = 0; i <= n; i++) { dp.push(new Array(m + 1).fill(0)); dp[i][0] = i; }
+    for (j = 0; j <= m; j++) dp[0][j] = j;
+    for (i = 1; i <= n; i++) for (j = 1; j <= m; j++) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    if (dp[n][m] > Math.max(3, n * 0.3)) return chosen;
+    var mapBtoA = {}, ii = n, jj = m;
+    while (ii > 0 || jj > 0) {
+      if (ii > 0 && jj > 0 && dp[ii][jj] === dp[ii - 1][jj - 1] + (a[ii - 1] === b[jj - 1] ? 0 : 1)) {
+        mapBtoA[jj] = ii; ii--; jj--;
+      } else if (jj > 0 && dp[ii][jj] === dp[ii][jj - 1] + 1) { jj--; }
+      else if (ii > 0) { ii--; } else break;
+    }
+    var cuts = {};
+    refSpaces.forEach(function (p) { if (mapBtoA[p]) cuts[mapBtoA[p]] = true; });
+    var out = '';
+    for (i = 0; i < n; i++) { if (cuts[i]) out += ' '; out += a[i]; }
+    return out.replace(/\s+/g, ' ').trim();
+  }
+  function ensembleScript(n, urd, ara) {
+    var cands = [];
+    if (urd && urd.text) cands.push({ r: urd, kind: 'urd' });
+    if (ara && ara.text) cands.push({ r: ara, kind: 'ara' });
+    var tessBest = null;
+    cands.forEach(function (c) {
+      var sc = scriptCounts(c.r.text);
+      if (sc.arabic < 12) return;
+      var urduChars = (c.r.text.match(/[ٹڈڑےھںۓ]/g) || []).length;
+      c.urduChars = urduChars;
+      c.score = c.r.conf + Math.min(sc.arabic, 80) * 0.15 +
+        (c.kind === 'urd' && urduChars >= 2 ? 6 : 0) +
+        (c.kind === 'ara' && urduChars === 0 ? 3 : 0);
+      if (!tessBest || c.score > tessBest.score) tessBest = c;
+    });
+    var nastOk = n && n.text && scriptCounts(n.text).arabic >= 12;
+    if (tessBest && tessBest.r.conf >= 72) {
+      /* Saaf print: Tesseract haroof asal, spacing Nastaliq se */
+      var text = tessBest.r.text;
+      if (nastOk) {
+        var aLines = text.split('\n').filter(function (l) { return l.trim(); });
+        var nLines = n.text.split('\n').filter(function (l) { return l.trim(); });
+        if (aLines.length === nLines.length && aLines.length > 1) {
+          text = aLines.map(function (l, i) { return alignSpaces(l.trim(), nLines[i].trim()); }).join('\n\n');
+        } else if (aLines.length === 1 && nLines.length >= 1) {
+          text = alignSpaces(aLines[0].trim(), nLines.join(' '));
+        }
+      }
+      return { text: text, conf: tessBest.r.conf,
+               lines: (tessBest.r.data && tessBest.r.data.lines) || [],
+               scriptLetters: scriptCounts(text).arabic };
+    }
+    if (nastOk && (!tessBest || n.conf >= tessBest.r.conf - 5)) {
+      /* Sajawati poster: Nastaliq asal, Tesseract ki saaf lines jo
+         Nastaliq mein gayab hon wo bhi jor do (pura text) */
+      var mergedText = n.text;
+      if (tessBest && tessBest.r.conf >= 55) {
+        var have = mergedText.replace(/\s+/g, '');
+        (tessBest.r.text.split('\n') || []).forEach(function (l) {
+          l = l.trim();
+          if (scriptCounts(l).arabic >= 8 && have.indexOf(l.replace(/\s+/g, '').slice(0, 12)) < 0) {
+            mergedText += '\n' + l;
+          }
+        });
+      }
+      return { text: mergedText, conf: n.conf, lines: n.lines || [],
+               scriptLetters: scriptCounts(mergedText).arabic };
+    }
+    if (tessBest) return { text: tessBest.r.text, conf: tessBest.r.conf,
+      lines: (tessBest.r.data && tessBest.r.data.lines) || [],
+      scriptLetters: scriptCounts(tessBest.r.text).arabic };
+    return null;
+  }
+  function scriptEnsemble(image) {
+    var sImg = scriptCanvas(image);
+    var n = null, urd = null;
+    /* Nastaliq aur Tesseract sath sath (alag engine) — scan jaldi */
+    var nastP = nastaliqPass(image).then(function (r) { n = r; });
+    setProgress(92, 'Urdu/Arabic confirm kar raha hai…');
+    return runPass('urd', sImg, 3).then(function (r) {
+      urd = r;
+      /* Speed: Urdu saaf pehchan ho jaye to Arabic pass zaroorat nahi;
+         sajawati poster par Nastaliq mazboot + Urdu garble ho to bhi
+         Arabic pass sirf waqt zaya karta hai */
+      var urduChars = urd && urd.text ? (urd.text.match(/[ٹڈڑےھںۓ]/g) || []).length : 0;
+      if (urd && urd.conf >= 85 && urduChars >= 2) return null;
+      return nastP.then(function () {
+        if (n && n.conf >= 80 && (!urd || urd.conf < 55)) return null;
+        return runPass('ara', sImg, 3);
+      });
+    }).then(function (ara) {
+      return nastP.then(function () { return ensembleScript(n, urd, ara); });
+    }).catch(function () { return null; });
   }
   function refineResult(data, image) {
     var text = layoutText(data);
     var conf = data && typeof data.confidence === 'number' ? data.confidence : 50;
     if (!text) {
-      /* English pass khaali — script pic ho sakti hai, pehle Nastaliq */
-      return nastaliqPass(image).then(function (n) {
-        if (n) return n.text;
+      /* English pass khaali — script pic ho sakti hai, ensemble chalao */
+      return scriptEnsemble(image).then(function (ens) {
+        if (ens && ens.conf >= 45) return ens.text;
         var sImg = scriptCanvas(image);
-        return runPass('urd', sImg, 3).then(function (a) {
-          if (a && a.text && a.conf >= 40) return a.text;
-          return runPass('hin', sImg, 3).then(function (h) {
-            return (h && h.text) || (a && a.text) || text;
-          });
+        return runPass('hin', sImg, 3).then(function (h) {
+          return (h && h.text) || (ens && ens.text) || text;
         });
       });
     }
@@ -587,47 +700,39 @@
       return enhancedLatin().then(function () { return best.text; });
     }
 
-    /* Script shak: Urdu/Arabic phir Hindi pass, behtareen chuno/merge karo */
+    /* Script shak: Nastaliq + Urdu + Arabic ensemble, phir Hindi */
     setProgress(88, 'Language pehchan kar confirm kar raha hai…');
-    var altResults = [];
-    /* Urdu aur Arabic alag alag pass: mila kar chalane se Arabic mein
-       Urdu haroof (جھ) ghus jatay thay. Dono mein se behtar chuna jata hai. */
     var sImg = scriptCanvas(image);
-    return nastaliqPass(image).then(function (n) {
-      if (n) return n.text;
-      return runPass('urd', sImg, 3).then(function (a) {
-        if (a && a.text) altResults.push(a);
-        return runPass('ara', sImg, 3);
-      }).then(function (a) {
-      if (a && a.text) altResults.push(a);
-      var strongArabic = altResults.some(function (r) {
-        return scriptCounts(r.text).arabic >= 20 && r.conf >= 80;
+    return scriptEnsemble(image).then(function (ens) {
+      var ensOk = ens && ens.scriptLetters >= 12 && ens.conf >= 45;
+      if (ensOk && ens.conf >= 72) return { ens: ens };
+      return runPass('hin', sImg, 3).then(function (h) {
+        var hDeva = h && h.text ? scriptCounts(h.text).deva : 0;
+        if (h && h.text && hDeva >= 12 && (!ensOk || h.conf > ens.conf + 5)) {
+          return { ens: { text: h.text, conf: h.conf,
+            lines: (h.data && h.data.lines) || [], scriptLetters: hDeva } };
+        }
+        return { ens: ensOk ? ens : null };
       });
-      if (strongArabic) return null;
-      return runPass('hin', sImg, 3).then(function (h) { if (h && h.text) altResults.push(h); });
-    }).then(function () {
-      var chosen = null;
-      altResults.forEach(function (a) {
-        var asc = scriptCounts(a.text);
-        var scriptLetters = asc.arabic + asc.deva;
-        var score = a.conf + Math.min(scriptLetters, 60) * 0.3;
-        if (scriptLetters >= 12 && (!chosen || score > chosen.score)) chosen = { a: a, score: score, scriptLetters: scriptLetters };
-      });
-      if (chosen) {
-        var a = chosen.a;
-        /* Pure script pic: alt result hi asal hai. English pass kamzor
-           ho (poster par conf 34 garble) to latin haroof gin kar English
-           nahi rakhtay — Urdu poster ka asal text script pass mein hai. */
-        if (a.conf >= conf + 8 || sc.latin < 30 || conf < 55 ||
-            chosen.scriptLetters >= sc.latin) return a.text;
+    }).then(function (wrap) {
+      var ens = wrap && wrap.ens;
+      if (ens) {
+        /* Pure script pic: ensemble result hi asal hai. English pass
+           kamzor ho (poster par conf 34 garble) to latin haroof gin kar
+           English nahi rakhtay — asal text script pass mein hai. */
+        if (ens.conf >= conf + 8 || sc.latin < 30 || conf < 55 ||
+            ens.scriptLetters >= sc.latin) return ens.text;
         /* Mixed pic: script lines ko garble English lines ki jagah rakho */
         var merged = lines.slice();
         var changed = false;
-        (a.data.lines || []).forEach(function (al) {
+        (ens.lines || []).forEach(function (al0) {
+          var al = { text: al0.text, bbox: al0.bbox,
+            confidence: typeof al0.confidence === 'number' ? al0.confidence
+              : Math.round((al0.conf || 0.5) * 100), words: al0.words };
           var at = (al.text || '').trim();
           var asc2 = scriptCounts(at);
           if (!al.bbox || asc2.arabic + asc2.deva < 3) return;
-          if (typeof al.confidence === 'number' && al.confidence < 45) return;
+          if (al.confidence < 45) return;
           var bestIdx = -1, bestOverlap = 0;
           merged.forEach(function (el, idx) {
             var ov = Math.min(el.bbox.y1, al.bbox.y1) - Math.max(el.bbox.y0, al.bbox.y0);
@@ -647,10 +752,9 @@
         }
         return text;
       }
-        /* Script nahi mila — stylish Latin ho sakta hai */
-        return enhancedLatin().then(function () { return best.text; });
-      }).catch(function () { return text; });
-    });
+      /* Script nahi mila — stylish Latin ho sakta hai */
+      return enhancedLatin().then(function () { return best.text; });
+    }).catch(function () { return text; });
   }
 
   /* ── Translate (optional, default OFF) ──
