@@ -136,8 +136,10 @@
       if (window.requestIdleCallback) requestIdleCallback(warmScanner, { timeout: 3000 });
       else setTimeout(warmScanner, 1200);
     }
-    if (document.readyState === 'complete') go();
-    else window.addEventListener('load', go);
+    /* Load event ka intezar nahi — script chaltay hi background mein
+       scanner tayyar hona shuru, pic upload tak aksar ready milta hai */
+    if (document.readyState !== 'loading') go();
+    else document.addEventListener('DOMContentLoaded', go);
   })();
   /* User drop box ko chhoye to foran warm-up (file chuntay chuntay tayyar) */
   ['pointerdown', 'touchstart', 'focus'].forEach(function (ev) {
@@ -276,7 +278,7 @@
       }
       /* Indent: line baqiyon se andar se shuru ho to spaces */
       var indentPx = rtl ? (maxX1 - l.bbox.x1) : (l.bbox.x0 - minX0);
-      var indent = indentPx > charW * 1.6
+      var indent = (!rtl && indentPx > charW * 1.6)
         ? new Array(Math.max(2, Math.min(12, Math.round(indentPx / charW))) + 1).join(' ')
         : '';
       /* Paragraph gap: lines ke darmiyan bara fasla = khaali line */
