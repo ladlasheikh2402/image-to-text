@@ -72,11 +72,13 @@
 
   var currentFile = null, currentUrl = null, scanning = false;
   /* Auto detect: koi language select nahi (Google Lens jaisa, browser ke
-     andar). Pehla pass English + Urdu + Hindi — Urdu pack Arabic script bhi
-     parh leta hai, is liye Arabic pack pehle pass mein load nahi hota
-     (1.7MB + waqt bachta hai); Arabic/Urdu confirm pass mein ara pack
-     tab hi aata hai jab zaroorat ho. */
-  var AUTO_LANG = 'eng+urd+hin';
+     andar). Pehla pass SIRF English — eng+urd+hin aik sath chalane se
+     English document (CV waghera) mein Urdu/Hindi haroof ghus kar text
+     garble ho jata tha aur columns bhi mil jatay thay (asal CV test se
+     sabit). English pass saaf aye to wahi final; script kamzor/garble ho
+     to Urdu/Arabic aur Hindi pass khud chaltay hain aur behtareen result
+     chuna jata hai, mixed pic mein script wali lines merge ho jati hain. */
+  var AUTO_LANG = 'eng';
   /* Engine + packs apni hi web se (same domain) — bahir ke CDN par
      depend nahi, is liye user ke network par CDN slow/block ho to bhi
      scan chalta hai. */
@@ -125,8 +127,11 @@
     if (warmStarted) return;
     warmStarted = true;
     ensureWorker(AUTO_LANG).then(function () {
-      /* Arabic pack bhi background mein cache kar lo (confirm pass tez) */
-      try { fetch(TESS_BASE + 'ara.traineddata.gz', { priority: 'low' }).catch(function () {}); } catch (e) {}
+      /* Urdu/Hindi/Arabic packs bhi background mein cache kar lo
+         (script confirm pass tez ho, pehli scan English ki tez rahay) */
+      ['urd', 'hin', 'ara'].forEach(function (l) {
+        try { fetch(TESS_BASE + l + '.traineddata.gz', { priority: 'low' }).catch(function () {}); } catch (e) {}
+      });
     }).catch(function () { warmStarted = false; });
   }
   (function scheduleWarm() {
@@ -160,7 +165,12 @@
       function draw(src, w, h) {
         try {
           var maxDim = Math.max(w, h);
-          var scale = maxDim > 2000 ? 2000 / maxDim : (maxDim < 1000 ? Math.min(1.6, 1400 / maxDim) : 1);
+          /* Lambay document (CV/A4) mein chota text hota hai — 3000px tak
+             rakho warna headings/small lines gayab ho jati hain (asal CV
+             test: 2000px par PROJECTS heading gayab, 3000px par saaf).
+             Aam/wide pic 2200px kaafi hai, scan tez rehta hai. */
+          var cap = h > w * 1.15 ? 3000 : 2200;
+          var scale = maxDim > cap ? cap / maxDim : (maxDim < 1000 ? Math.min(1.6, 1400 / maxDim) : 1);
           var c = document.createElement('canvas');
           c.width = Math.max(1, Math.round(w * scale));
           c.height = Math.max(1, Math.round(h * scale));
@@ -229,20 +239,57 @@
     if (chip) { chip.hidden = true; chip.textContent = ''; }
   }
 
+  /* ── OCR safai: bullet/icon glyphs aur aam ghaltiyan ──
+     Bullet, timeline dot aur contact icons OCR mein « o + ¢ ® jaisay
+     haroof ban jatay hain. Sirf wohi token hatatay hain jo akela symbol
+     ho ya list ke shuru mein ho — asal text ko haath nahi lagta. */
+  function cleanOcrLine(t) {
+    t = (t || '').replace(/\t/g, ' ').trim(); /* column gap spaces barkarar */
+    /* Akela symbol token (bullet/dot/icon) kahin bhi ho, hata do */
+    t = t.replace(/(^|\s)[oOeE]?[«»•·¢®©~^_\[\]{}](?=\s|$)/g, '$1');
+    /* List bullet jo harf ban gaya: line ke shuru ya column gap ke baad
+       akela o/e/+ phir Capital lafz (o Urdu, e CSS3) */
+    t = t.replace(/^([oOeE+])\s+(?=[A-Z])/, '');
+    t = t.replace(/(\s{2,})([oOeE+])\s+(?=[A-Z])/g, '$1');
+    /* Contact icon garble: "te 192314 3702270" asal mein +92 number hai */
+    t = t.replace(/^[A-Za-z]{1,3}\s+192(\d{3})\s+(\d{7})$/, '+92 $1 $2');
+    t = t.replace(/^192(\d{3})\s+(\d{7})$/, '+92 $1 $2');
+    t = t.replace(/^[A-Za-z]{1,3}\s+1(92\s+\d{7})$/, '+$1');
+    /* Icon ka digit/harf email, domain ya jagah se pehle */
+    t = t.replace(/^\d\s+(?=[\w.+-]+@)/, '');
+    t = t.replace(/^@\s*(?=[\w-]+\.[a-z]{2,})/i, '');
+    t = t.replace(/^Q\s+(?=[A-Z][a-z]+,)/, '');
+    /* Aam OCR confusion, sirf wazeh context mein */
+    t = t.replace(/\bUl(?=\s+(Design|UX|UI)\b)/g, 'UI');
+    t = t.replace(/\bgr-(?=code[-\w]*\.)/gi, 'qr-');
+    t = t.replace(/([.!?])\s+\|\s+(?=[a-z])/g, '$1 I ');
+    t = t.replace(/\bNode\.\s+js\b/g, 'Node.js');
+    t = t.replace(/(\w)\s+\.(?=(vercel|com|net|org|app)\b)/gi, '$1.');
+    return t.replace(/\s{2,}/g, function (m) { return m; }).trim();
+  }
+  function isJunkLine(l) {
+    var t = (l.text || '').trim();
+    if (!t) return true;
+    var letters = (t.match(/[A-Za-z0-9\u0600-\u06FF\u0900-\u097F]/g) || []).length;
+    if (!letters) return true; /* sirf symbols — photo/background garble */
+    var conf = typeof l.confidence === 'number' ? l.confidence : 50;
+    /* Choti, kam-confidence garble line (icon/photo ka hissa) */
+    if (conf < 35 && t.length <= 6 && letters <= 3) return true;
+    return false;
+  }
+
   /* ── Spacing / tarteeb pic jaisi ──
-     OCR ke line/word coordinates se text dobara tarteeb detay hain:
-     har line alag line, paragraph ke darmiyan khaali line (vertical gap
-     dekh kar), indent aur column/table ka fasla spaces se. Urdu/Arabic
-     lines right-to-left tarteeb mein rehti hain. */
-  function layoutText(data) {
-    var raw = data && data.text ? data.text : '';
-    var lines = (data && data.lines ? data.lines : []).filter(function (l) {
-      return l && l.text && l.text.trim() && l.bbox;
+     Tesseract lines ko column/block tarteeb mein deta hai (pehle left
+     column pura, phir right column — CV test mein bilkul sahi). Pehle
+     hum lines ko y se sort kar detay thay jis se dono columns aapas mein
+     mil jatay thay — ab asal tarteeb barkarar hai. Har line alag,
+     paragraph/column ke darmiyan khaali line, column/table ka fasla
+     spaces se. Urdu/Arabic lines right-to-left tarteeb mein rehti hain. */
+  function layoutLines(rawLines) {
+    var lines = (rawLines || []).filter(function (l) {
+      return l && l.text && l.text.trim() && l.bbox && !isJunkLine(l);
     });
-    if (!lines.length) return cleanLayoutText(raw);
-    lines = lines.slice().sort(function (a, b) {
-      return (a.bbox.y0 - b.bbox.y0) || (a.bbox.x0 - b.bbox.x0);
-    });
+    if (!lines.length) return '';
     var heights = lines.map(function (l) { return Math.max(1, l.bbox.y1 - l.bbox.y0); })
       .sort(function (a, b) { return a - b; });
     var medH = heights[Math.floor(heights.length / 2)] || 20;
@@ -254,8 +301,6 @@
     });
     charWidths.sort(function (a, b) { return a - b; });
     var charW = charWidths.length ? Math.max(4, charWidths[Math.floor(charWidths.length / 2)]) : medH * 0.5;
-    var minX0 = Math.min.apply(null, lines.map(function (l) { return l.bbox.x0; }));
-    var maxX1 = Math.max.apply(null, lines.map(function (l) { return l.bbox.x1; }));
     var out = [], prev = null;
     lines.forEach(function (l) {
       var lineText = l.text.replace(/\s+/g, ' ').trim();
@@ -270,23 +315,36 @@
           var gap = rtl ? words[i - 1].bbox.x0 - words[i].bbox.x1
                         : words[i].bbox.x0 - words[i - 1].bbox.x1;
           var spaces = gap > charW * 2.2
-            ? Math.max(2, Math.min(16, Math.round(gap / charW)))
+            ? Math.max(2, Math.min(8, Math.round(gap / charW)))
             : 1;
           built += new Array(spaces + 1).join(' ') + words[i].text.trim();
         }
         lineText = built;
       }
-      /* Indent: line baqiyon se andar se shuru ho to spaces */
-      var indentPx = rtl ? (maxX1 - l.bbox.x1) : (l.bbox.x0 - minX0);
-      var indent = (!rtl && indentPx > charW * 1.6)
-        ? new Array(Math.max(2, Math.min(12, Math.round(indentPx / charW))) + 1).join(' ')
-        : '';
-      /* Paragraph gap: lines ke darmiyan bara fasla = khaali line */
-      if (prev && (l.bbox.y0 - prev.bbox.y1) > medH * 1.45) out.push('');
+      lineText = cleanOcrLine(lineText);
+      if (!lineText) { return; }
+      /* Indent sirf tab jab line pichli line ke andar se shuru ho
+         (column ka x0 indent nahi hai — warna right column 12 space
+         andar chala jata tha) */
+      var indent = '';
+      if (prev && !rtl && l.bbox.y0 >= prev.bbox.y1 - 2 &&
+          l.bbox.x0 > prev.bbox.x0 + charW * 2.2 && l.bbox.x0 < prev.bbox.x1 &&
+          prev.bbox.x1 - l.bbox.x1 < charW * 3) {
+        indent = new Array(Math.max(2, Math.min(8, Math.round((l.bbox.x0 - prev.bbox.x0) / charW))) + 1).join(' ');
+      }
+      /* Khaali line: paragraph gap, ya naya column/block (y wapas upar) */
+      if (prev && ((l.bbox.y0 - prev.bbox.y1) > medH * 1.45 || l.bbox.y0 < prev.bbox.y0 - medH)) out.push('');
       out.push(indent + lineText);
       prev = l;
     });
     return cleanLayoutText(out.join('\n'));
+  }
+  function layoutText(data) {
+    var raw = data && data.text ? data.text : '';
+    var lines = data && data.lines ? data.lines : [];
+    var laid = layoutLines(lines);
+    if (laid) return laid;
+    return cleanLayoutText(raw.split('\n').map(cleanOcrLine).filter(Boolean).join('\n'));
   }
   function cleanLayoutText(t) {
     return (t || '')
@@ -372,77 +430,147 @@
   }
   function wordCount(t) { return t && t.trim() ? t.trim().split(/\s+/).length : 0; }
 
-  /* Confirm/enhance pass: pehla auto pass script pehchanta hai, phir
-     zaroorat par usi script ka khaas pass saaf ki hui pic par chalta hai.
-     User kuch select nahi karta. */
-  function refineResult(text, image, confidence) {
-    var arabic = (text.match(/[\u0600-\u06FF]/g) || []).length;
-    var deva = (text.match(/[\u0900-\u097F]/g) || []).length;
-    var latin = (text.match(/[A-Za-z]/g) || []).length;
-    var total = arabic + deva + latin;
-    if (!total) return Promise.resolve(text);
-    var conf = typeof confidence === 'number' ? confidence : 50;
-    /* Doosri script ke chand haroof ghus aana = language interference */
-    var counts = [latin, arabic, deva].sort(function (a, b) { return b - a; });
-    var stray = counts[0] / total >= 0.6 && counts[1] > 0 && counts[1] / total < 0.18;
-    /* Pehla pass saaf parh le to doosra pass nahi (scan tez rehta hai) */
-    if (conf >= 90 && !stray) return Promise.resolve(text);
+  /* ── Auto script pehchan + confirm pass ──
+     Pehla pass English hai. Saaf English (CV/document) waisa hi final —
+     doosra pass usay kharab hi karta tha. English garble/kamzor ho to
+     Urdu/Arabic aur Hindi pass chaltay hain: pure script pic par wahi
+     result, mixed pic par script wali lines English lines mein merge.
+     Stylish Latin font par saaf ki hui pic ka enhanced pass. */
+  function scriptCounts(text) {
+    return {
+      latin: (text.match(/[A-Za-z]/g) || []).length,
+      arabic: (text.match(/[\u0600-\u06FF]/g) || []).length,
+      deva: (text.match(/[\u0900-\u097F]/g) || []).length
+    };
+  }
+  /* Line garble hai? (doosri script English pass mein aisi dikhti hai:
+     vowel-less lafz, symbols) — bullet/contact line garble nahi hoti. */
+  function isGarbleLine(l) {
+    var t = (l.text || '').trim();
+    var conf = typeof l.confidence === 'number' ? l.confidence : 50;
+    if (conf >= 80 || t.length < 4) return false;
+    if (/[@]|\.vercel\.|\.com\b|\d{4,}/.test(t)) return false;
+    var words = t.split(/\s+/).filter(function (w) { return /[A-Za-z]{2,}/.test(w); });
+    if (words.length < 2) return false;
+    /* Skills/contact jaisi lines mein Capital/acronym lafz hotay hain —
+       wo garble nahi. Doosri script English pass mein aam tor par
+       chotay all-lowercase be-maani lafz banti hai ("d wig ple"). */
+    if (words.some(function (w) { return /^[A-Z]/.test(w); })) return false;
+    var vowelless = words.filter(function (w) { return !/[aeiou]/.test(w); }).length;
+    var avgLen = words.reduce(function (a, w) { return a + w.length; }, 0) / words.length;
+    var symbols = (t.match(/[^\w\s.,!?'"()\-:;\/&%]/g) || []).length;
+    return vowelless >= 1 || avgLen <= 4 || symbols / t.length > 0.15;
+  }
+  function runPass(lang, img, psm) {
+    return ensureWorker(lang).then(function (w) {
+      return w.setParameters({ tessedit_pageseg_mode: String(psm || 3), preserve_interword_spaces: '1' })
+        .then(function () { return w.recognize(img); });
+    }).then(function (r) {
+      var d = r && r.data ? r.data : {};
+      return { data: d, text: layoutText(d),
+               conf: typeof d.confidence === 'number' ? d.confidence : 0 };
+    }).catch(function () { return null; });
+  }
+  function refineResult(data, image) {
+    var text = layoutText(data);
+    var conf = data && typeof data.confidence === 'number' ? data.confidence : 50;
+    if (!text) {
+      /* English pass khaali — script pic ho sakti hai, dono try karo */
+      return runPass('urd+ara', image, 3).then(function (a) {
+        if (a && a.text && a.conf >= 55) return a.text;
+        return runPass('hin', image, 3).then(function (h) {
+          return (h && h.text) || (a && a.text) || text;
+        });
+      });
+    }
+    var lines = (data.lines || []).filter(function (l) { return l && l.text && l.text.trim() && l.bbox && !isJunkLine(l); });
+    var garble = lines.filter(isGarbleLine);
+    var sc = scriptCounts(text);
+    var latinStrong = sc.latin >= 30 && conf >= 80;
+    /* Saaf English document — final, koi doosra pass nahi (tez + sahi) */
+    if (latinStrong && !garble.length) return Promise.resolve(text);
+    if (conf >= 90 && !garble.length) return Promise.resolve(text);
 
-    var lang, latinDominant = latin / total >= 0.5;
-    if (deva / total >= 0.5) lang = 'hin';
-    else if (arabic / total >= 0.5) lang = 'urd+ara';
-    else if (latinDominant) lang = 'eng';
-    else lang = AUTO_LANG;
     var isCanvas = image && image.tagName === 'CANVAS';
     var radius = isCanvas && image.width >= 1100 ? 2 : 1;
-    setProgress(88, latinDominant && conf < 85
-      ? 'Stylish font saaf kar ke dobara parh raha hai…'
-      : 'Text confirm kar raha hai…');
-
     var best = { text: text, conf: conf, score: textScore(text, conf) };
-    function tryPass(img, psm) {
-      return ensureWorker(lang).then(function (w) {
-        return w.setParameters({ tessedit_pageseg_mode: String(psm), preserve_interword_spaces: '1' })
-          .then(function () { return w.recognize(img); });
-      }).then(function (r) {
-        var t = r && r.data ? layoutText(r.data) : '';
-        var cf = r && r.data && typeof r.data.confidence === 'number' ? r.data.confidence : 0;
-        return { text: t, conf: cf, score: textScore(t, cf) };
-      }).catch(function () { return null; });
-    }
-    var chain = Promise.resolve();
-    /* Pass A: saaf + motay haroof (stylish/script/outline ke liye best) */
-    chain = chain.then(function () {
-      return tryPass(isCanvas ? enhancedCanvas(image, radius) : image, 3).then(function (cand) {
-        if (!cand || !cand.text) return;
-        if (latinDominant) {
-          /* Latin stylish mein enhanced pass test mein sab se sahi tha —
-             confidence thora kam ho tab bhi usi ko rakho, bashartay
-             text adhoora na ho. */
-          if (cand.conf >= 55 && wordCount(cand.text) >= Math.max(1, wordCount(best.text) - 1)) best = cand;
-        } else if (cand.score > best.score + 4 && wordCount(cand.text) >= wordCount(best.text) - 1) {
-          best = cand;
+
+    function enhancedLatin() {
+      /* Stylish/script/outline Latin: saaf + motay haroof wala pass */
+      if (!isCanvas || sc.latin < 8) return Promise.resolve();
+      setProgress(90, 'Stylish font saaf kar ke dobara parh raha hai…');
+      var minWords = wordCount(best.text) > 20
+        ? Math.floor(wordCount(best.text) * 0.92)
+        : Math.max(1, wordCount(best.text) - 1);
+      return runPass('eng', enhancedCanvas(image, radius), 3).then(function (cand) {
+        if (cand && cand.text && cand.conf >= 55 && wordCount(cand.text) >= minWords &&
+            cand.conf >= best.conf - 12) {
+          best = { text: cand.text, conf: cand.conf, score: textScore(cand.text, cand.conf) };
         }
+        if (best.conf >= 82) return;
+        return runPass('eng', image, 6).then(function (cand2) {
+          if (cand2 && cand2.text && textScore(cand2.text, cand2.conf) > best.score + 3 &&
+              wordCount(cand2.text) >= minWords) {
+            best = { text: cand2.text, conf: cand2.conf, score: textScore(cand2.text, cand2.conf) };
+          }
+        });
       });
-    });
-    /* Pass B: abhi bhi kamzor ho to asal pic par khaas language + block mode */
-    chain = chain.then(function () {
-      if (best.conf >= 82 && !stray) return;
-      return tryPass(image, 6).then(function (cand) {
-        if (cand && cand.text && cand.score > best.score + 3) best = cand;
+    }
+
+    /* English saaf-ish hai, sirf stylish shak hai — script pass nahi */
+    if (conf >= 68 && !garble.length && sc.latin >= 20) {
+      return enhancedLatin().then(function () { return best.text; });
+    }
+
+    /* Script shak: Urdu/Arabic phir Hindi pass, behtareen chuno/merge karo */
+    setProgress(88, 'Language pehchan kar confirm kar raha hai…');
+    var altResults = [];
+    return runPass('urd+ara', image, 3).then(function (a) {
+      if (a && a.text) altResults.push(a);
+      /* Urdu/Arabic pakka mil gaya to Hindi pass ki zaroorat nahi */
+      if (a && scriptCounts(a.text).arabic >= 20 && a.conf >= 80) return null;
+      return runPass('hin', image, 3).then(function (h) { if (h && h.text) altResults.push(h); });
+    }).then(function () {
+      var chosen = null;
+      altResults.forEach(function (a) {
+        var asc = scriptCounts(a.text);
+        var scriptLetters = asc.arabic + asc.deva;
+        var score = a.conf + Math.min(scriptLetters, 60) * 0.3;
+        if (scriptLetters >= 12 && (!chosen || score > chosen.score)) chosen = { a: a, score: score, scriptLetters: scriptLetters };
       });
-    });
-    /* Pass C: sirf threshold, baghair motay haroof (patla font kabhi is se saaf) */
-    chain = chain.then(function () {
-      if (best.conf >= 82 || !isCanvas) return;
-      return tryPass(enhancedCanvas(image, 0), 6).then(function (cand) {
-        if (cand && cand.text && cand.score > best.score + 3) best = cand;
-      });
-    });
-    return chain.then(function () {
-      /* Agli scan ke liye mode wapas auto */
-      if (ocrWorker) ocrWorker.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' }).catch(function () {});
-      return best.text || text;
+      if (chosen) {
+        var a = chosen.a;
+        /* Pure script pic: alt result hi asal hai */
+        if (a.conf >= conf + 8 || sc.latin < 30) return a.text;
+        /* Mixed pic: script lines ko garble English lines ki jagah rakho */
+        var merged = lines.slice();
+        var changed = false;
+        (a.data.lines || []).forEach(function (al) {
+          var at = (al.text || '').trim();
+          var asc2 = scriptCounts(at);
+          if (!al.bbox || asc2.arabic + asc2.deva < 3) return;
+          if (typeof al.confidence === 'number' && al.confidence < 68) return;
+          var bestIdx = -1, bestOverlap = 0;
+          merged.forEach(function (el, idx) {
+            var ov = Math.min(el.bbox.y1, al.bbox.y1) - Math.max(el.bbox.y0, al.bbox.y0);
+            var frac = ov / Math.max(1, al.bbox.y1 - al.bbox.y0);
+            if (frac > bestOverlap) { bestOverlap = frac; bestIdx = idx; }
+          });
+          if (bestIdx >= 0 && bestOverlap > 0.4 &&
+              (isGarbleLine(merged[bestIdx]) || (merged[bestIdx].confidence || 0) < 70)) {
+            merged[bestIdx] = al; changed = true;
+          } else if (bestIdx < 0 || bestOverlap <= 0.4) {
+            merged.push(al); changed = true;
+          }
+        });
+        if (changed) {
+          var mergedText = layoutLines(merged);
+          if (mergedText) return mergedText;
+        }
+        return text;
+      }
+      /* Script nahi mila — stylish Latin ho sakta hai */
+      return enhancedLatin().then(function () { return best.text; });
     }).catch(function () { return text; });
   }
 
@@ -668,9 +796,7 @@
         .then(function (res) { return { res: res, image: rw[1] }; });
     });
     Promise.race([work, scanTimeout]).then(function (out) {
-      var first = out.res && out.res.data ? layoutText(out.res.data) : '';
-      var conf = out.res && out.res.data ? out.res.data.confidence : null;
-      return first ? refineResult(first, out.image, conf) : first;
+      return refineResult(out.res && out.res.data ? out.res.data : {}, out.image);
     }).then(function (text) {
       /* Tarteeb barkarar: paragraph ki khaali line aur indent rehta hai,
          sirf fazool zyada khaali lines aik ho jati hain */
