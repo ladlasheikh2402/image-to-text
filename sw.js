@@ -1,13 +1,15 @@
 /* Image to Text by Sheikh Ali — service worker (cache-first, same-origin only). */
-const CACHE_NAME = 'image-to-text-v26';
-/* Scanner engine + language packs (~11MB) ka alag cache: tool update honay
-   par ye delete nahi hota, warna har update ke baad pehli scan phir slow. */
+const CACHE_NAME = 'image-to-text-v27';
+/* Scanner engine + language packs + Nastaliq model (~34MB) ka alag
+   cache: tool update honay par ye delete nahi hota, warna har update
+   ke baad pehli scan phir slow (model dobara download). */
 const TESS_CACHE = 'image-to-text-tesseract-v1';
 const PRECACHE = [
   './',
   'index.html',
   'styles.css',
   'app.js',
+  'nastaliq/nastaliq.js',
   'protect.js',
   'manifest.json',
   'og-image.jpg',
@@ -40,7 +42,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return; /* bahir ke fonts cache nahi */
-  const cacheName = url.pathname.includes('/tesseract/') ? TESS_CACHE : CACHE_NAME;
+  const cacheName = (url.pathname.includes('/tesseract/') || url.pathname.includes('/nastaliq/')) ? TESS_CACHE : CACHE_NAME;
   e.respondWith(
     caches.open(cacheName).then((cache) =>
       cache.match(e.request, { ignoreSearch: true }).then((hit) => {

@@ -126,7 +126,7 @@
   function warmScanner() {
     if (warmStarted) return;
     warmStarted = true;
-    ensureWorker(AUTO_LANG).then(function () {
+    return ensureWorker(AUTO_LANG).then(function () {
       /* Urdu/Hindi/Arabic packs bhi background mein cache kar lo
          (script confirm pass tez ho, pehli scan English ki tez rahay) */
       ['urd', 'hin', 'ara'].forEach(function (l) {
@@ -134,12 +134,33 @@
       });
     }).catch(function () { warmStarted = false; });
   }
+  /* Nastaliq model preload (speed): scanner tayyar honay ke baad idle
+     mein background load + cache, taake Urdu poster scan par model
+     download ka intezar na ho. Data Saver / 2G par nahi — wahan sirf
+     zaroorat par (script pic par) load hoga. */
+  var nastaliqWarmStarted = false;
+  function warmNastaliq() {
+    if (nastaliqWarmStarted || !window.NastaliqOCR) return;
+    var conn = navigator.connection || {};
+    if (conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType || '')) return;
+    nastaliqWarmStarted = true;
+    window.NastaliqOCR.preload();
+  }
+  function scheduleNastaliqWarm() {
+    function go() {
+      if (window.requestIdleCallback) requestIdleCallback(warmNastaliq, { timeout: 8000 });
+      else setTimeout(warmNastaliq, 3500);
+    }
+    var w = warmScanner();
+    if (w && w.then) w.then(function () { setTimeout(go, 1500); }, go);
+    else go();
+  }
   (function scheduleWarm() {
     var conn = navigator.connection || {};
     if (conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType || '')) return;
     function go() {
-      if (window.requestIdleCallback) requestIdleCallback(warmScanner, { timeout: 3000 });
-      else setTimeout(warmScanner, 1200);
+      if (window.requestIdleCallback) requestIdleCallback(scheduleNastaliqWarm, { timeout: 3000 });
+      else setTimeout(scheduleNastaliqWarm, 1200);
     }
     /* Load event ka intezar nahi — script chaltay hi background mein
        scanner tayyar hona shuru, pic upload tak aksar ready milta hai */
@@ -148,7 +169,7 @@
   })();
   /* User drop box ko chhoye to foran warm-up (file chuntay chuntay tayyar) */
   ['pointerdown', 'touchstart', 'focus'].forEach(function (ev) {
-    dropBox.addEventListener(ev, warmScanner, { passive: true });
+    dropBox.addEventListener(ev, function () { warmScanner(); warmNastaliq(); }, { passive: true });
   });
 
   /* ── Scan ke liye image tayyar (speed + seedhi pic) ──
@@ -499,16 +520,31 @@
                conf: typeof d.confidence === 'number' ? d.confidence : 0 };
     }).catch(function () { return null; });
   }
+  /* Nastaliq model (browser, lifetime free): Urdu/Arabic script pic par
+     Tesseract se bohat behtar. Model idle mein preload ho jata hai,
+     is liye scan par aam tor par tayyar milta hai. */
+  function nastaliqPass(image) {
+    if (!window.NastaliqOCR || !image || image.tagName !== 'CANVAS') return Promise.resolve(null);
+    setProgress(89, 'Nastaliq model text parh raha hai…');
+    return window.NastaliqOCR.run(image, function (msg) { setProgress(91, msg); })
+      .then(function (r) {
+        if (r && r.text && scriptCounts(r.text).arabic >= 20 && r.conf >= 55) return r;
+        return null;
+      }).catch(function () { return null; });
+  }
   function refineResult(data, image) {
     var text = layoutText(data);
     var conf = data && typeof data.confidence === 'number' ? data.confidence : 50;
     if (!text) {
-      /* English pass khaali — script pic ho sakti hai, dono try karo */
-      var sImg = scriptCanvas(image);
-      return runPass('urd', sImg, 3).then(function (a) {
-        if (a && a.text && a.conf >= 40) return a.text;
-        return runPass('hin', sImg, 3).then(function (h) {
-          return (h && h.text) || (a && a.text) || text;
+      /* English pass khaali — script pic ho sakti hai, pehle Nastaliq */
+      return nastaliqPass(image).then(function (n) {
+        if (n) return n.text;
+        var sImg = scriptCanvas(image);
+        return runPass('urd', sImg, 3).then(function (a) {
+          if (a && a.text && a.conf >= 40) return a.text;
+          return runPass('hin', sImg, 3).then(function (h) {
+            return (h && h.text) || (a && a.text) || text;
+          });
         });
       });
     }
@@ -557,10 +593,12 @@
     /* Urdu aur Arabic alag alag pass: mila kar chalane se Arabic mein
        Urdu haroof (جھ) ghus jatay thay. Dono mein se behtar chuna jata hai. */
     var sImg = scriptCanvas(image);
-    return runPass('urd', sImg, 3).then(function (a) {
-      if (a && a.text) altResults.push(a);
-      return runPass('ara', sImg, 3);
-    }).then(function (a) {
+    return nastaliqPass(image).then(function (n) {
+      if (n) return n.text;
+      return runPass('urd', sImg, 3).then(function (a) {
+        if (a && a.text) altResults.push(a);
+        return runPass('ara', sImg, 3);
+      }).then(function (a) {
       if (a && a.text) altResults.push(a);
       var strongArabic = altResults.some(function (r) {
         return scriptCounts(r.text).arabic >= 20 && r.conf >= 80;
@@ -609,9 +647,10 @@
         }
         return text;
       }
-      /* Script nahi mila — stylish Latin ho sakta hai */
-      return enhancedLatin().then(function () { return best.text; });
-    }).catch(function () { return text; });
+        /* Script nahi mila — stylish Latin ho sakta hai */
+        return enhancedLatin().then(function () { return best.text; });
+      }).catch(function () { return text; });
+    });
   }
 
   /* ── Translate (optional, default OFF) ──
