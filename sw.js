@@ -1,5 +1,8 @@
 /* Image to Text by Sheikh Ali — service worker (cache-first, same-origin only). */
-const CACHE_NAME = 'image-to-text-v20';
+const CACHE_NAME = 'image-to-text-v21';
+/* Scanner engine + language packs (~11MB) ka alag cache: tool update honay
+   par ye delete nahi hota, warna har update ke baad pehli scan phir slow. */
+const TESS_CACHE = 'image-to-text-tesseract-v1';
 const PRECACHE = [
   './',
   'index.html',
@@ -28,7 +31,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== TESS_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -36,17 +39,17 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin !== self.location.origin) return; /* Tesseract CDN / fonts cache nahi */
+  if (url.origin !== self.location.origin) return; /* bahir ke fonts cache nahi */
+  const cacheName = url.pathname.includes('/tesseract/') ? TESS_CACHE : CACHE_NAME;
   e.respondWith(
-    caches.match(e.request, { ignoreSearch: true }).then((hit) => {
-      if (hit) return hit;
-      return fetch(e.request).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
-        }
-        return res;
-      });
-    })
+    caches.open(cacheName).then((cache) =>
+      cache.match(e.request, { ignoreSearch: true }).then((hit) => {
+        if (hit) return hit;
+        return fetch(e.request).then((res) => {
+          if (res && res.ok) cache.put(e.request, res.clone());
+          return res;
+        });
+      })
+    )
   );
 });

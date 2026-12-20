@@ -71,22 +71,119 @@
       copyBtn = $('copyBtn'), downloadBtn = $('downloadBtn'), clearBtn = $('clearBtn');
 
   var currentFile = null, currentUrl = null, scanning = false;
-  /* Auto detect: koi language select nahi. Aik hi pass English + Urdu +
-     Arabic + Hindi parhta hai (Google Lens jaisa tajurba, browser ke andar).
-     Pehli scan par packs ~7MB aik dafa download, phir cached. */
-  var AUTO_LANG = 'eng+urd+ara+hin';
+  /* Auto detect: koi language select nahi (Google Lens jaisa, browser ke
+     andar). Pehla pass English + Urdu + Hindi — Urdu pack Arabic script bhi
+     parh leta hai, is liye Arabic pack pehle pass mein load nahi hota
+     (1.7MB + waqt bachta hai); Arabic/Urdu confirm pass mein ara pack
+     tab hi aata hai jab zaroorat ho. */
+  var AUTO_LANG = 'eng+urd+hin';
   /* Engine + packs apni hi web se (same domain) — bahir ke CDN par
      depend nahi, is liye user ke network par CDN slow/block ho to bhi
-     scan chalta hai. Pehli scan ke baad browser cache kar leta hai. */
+     scan chalta hai. */
   var TESS_BASE = new URL('tesseract/', document.baseURI).href;
-  function tessOpts(logger) {
+  function tessOpts() {
     return {
       workerPath: TESS_BASE + 'worker.min.js',
       corePath: TESS_BASE,
       langPath: TESS_BASE.replace(/\/$/, ''),
       gzip: true,
-      logger: logger || function () {}
+      logger: function (m) { if (currentLogger) currentLogger(m); }
     };
+  }
+
+  /* ── Persistent scanner worker (speed) ──
+     Pehle har scan par naya worker banta tha: core (3.9MB) + saaray packs
+     dobara load/init hotay thay, confirm pass mein to 2 worker aik sath.
+     Ab aik hi worker page load ke baad background mein tayyar ho jata hai
+     aur har scan usi ko reuse karta hai — dosri scan se loading taqreeban
+     khatam, pehli scan par bhi aksar tayyar milta hai. */
+  var ocrWorker = null, ocrWorkerPromise = null, ocrLang = null, currentLogger = null;
+  function ensureWorker(lang) {
+    if (typeof Tesseract === 'undefined') return Promise.reject(new Error('engine'));
+    if (!ocrWorkerPromise) {
+      ocrWorkerPromise = Tesseract.createWorker(lang, 1, tessOpts()).then(function (w) {
+        ocrWorker = w; ocrLang = lang; return w;
+      }).catch(function (e) { ocrWorkerPromise = null; ocrWorker = null; ocrLang = null; throw e; });
+      return ocrWorkerPromise;
+    }
+    ocrWorkerPromise = ocrWorkerPromise.then(function (w) {
+      if (ocrLang === lang) return w;
+      return w.reinitialize(lang, 1).then(function () { ocrLang = lang; return w; });
+    }).catch(function (e) { ocrWorkerPromise = null; ocrWorker = null; ocrLang = null; throw e; });
+    return ocrWorkerPromise;
+  }
+  function resetWorker() {
+    var w = ocrWorker;
+    ocrWorker = null; ocrWorkerPromise = null; ocrLang = null;
+    if (w && w.terminate) { try { w.terminate(); } catch (e) {} }
+  }
+  /* Background warm-up: page khultay hi scanner tayyar, taake pic upload
+     kartay waqt loading na lagay. Data Saver / bohat slow network par
+     nahi — wahan upload par hi shuru hoga. */
+  var warmStarted = false;
+  function warmScanner() {
+    if (warmStarted) return;
+    warmStarted = true;
+    ensureWorker(AUTO_LANG).then(function () {
+      /* Arabic pack bhi background mein cache kar lo (confirm pass tez) */
+      try { fetch(TESS_BASE + 'ara.traineddata.gz', { priority: 'low' }).catch(function () {}); } catch (e) {}
+    }).catch(function () { warmStarted = false; });
+  }
+  (function scheduleWarm() {
+    var conn = navigator.connection || {};
+    if (conn.saveData || /^(slow-)?2g$/.test(conn.effectiveType || '')) return;
+    function go() {
+      if (window.requestIdleCallback) requestIdleCallback(warmScanner, { timeout: 3000 });
+      else setTimeout(warmScanner, 1200);
+    }
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go);
+  })();
+  /* User drop box ko chhoye to foran warm-up (file chuntay chuntay tayyar) */
+  ['pointerdown', 'touchstart', 'focus'].forEach(function (ev) {
+    dropBox.addEventListener(ev, warmScanner, { passive: true });
+  });
+
+  /* ── Scan ke liye image tayyar (speed + seedhi pic) ──
+     Phone ki bari photo (4000px+) seedhi OCR ko denay se scan bohat slow
+     hota hai. Max 2000px par la kar, EXIF rotation seedhi kar ke, safed
+     background par canvas bana kar detay hain — text quality waisi hi,
+     waqt kam. Choti screenshot halki si bari kar detay hain taake
+     haroof saaf parhay jayen. */
+  var preparedPromise = null, preparedFor = null;
+  function prepareImage(file) {
+    if (preparedFor === file && preparedPromise) return preparedPromise;
+    preparedFor = file;
+    preparedPromise = new Promise(function (resolve) {
+      function draw(src, w, h) {
+        try {
+          var maxDim = Math.max(w, h);
+          var scale = maxDim > 2000 ? 2000 / maxDim : (maxDim < 1000 ? Math.min(1.6, 1400 / maxDim) : 1);
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(w * scale));
+          c.height = Math.max(1, Math.round(h * scale));
+          var x = c.getContext('2d');
+          x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+          x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+          x.drawImage(src, 0, 0, c.width, c.height);
+          resolve(c);
+        } catch (e) { resolve(file); }
+      }
+      if (window.createImageBitmap) {
+        createImageBitmap(file, { imageOrientation: 'from-image' }).then(function (bmp) {
+          draw(bmp, bmp.width, bmp.height);
+          if (bmp.close) bmp.close();
+        }).catch(function () { fallback(); });
+      } else fallback();
+      function fallback() {
+        var img = new Image();
+        var u = URL.createObjectURL(file);
+        img.onload = function () { draw(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(u); };
+        img.onerror = function () { URL.revokeObjectURL(u); resolve(file); };
+        img.src = u;
+      }
+    });
+    return preparedPromise;
   }
 
   /* ── Auto language detect ──
@@ -130,37 +227,221 @@
     if (chip) { chip.hidden = true; chip.textContent = ''; }
   }
 
-  /* Confirm pass: pehla auto pass script pehchanta hai, phir usi script ka
-     khaas pass khud chal kar result saaf karta hai. User kuch select nahi
-     karta. Mixed English+Urdu par combo result hi rehta hai. */
-  function refineResult(text) {
+  /* ── Spacing / tarteeb pic jaisi ──
+     OCR ke line/word coordinates se text dobara tarteeb detay hain:
+     har line alag line, paragraph ke darmiyan khaali line (vertical gap
+     dekh kar), indent aur column/table ka fasla spaces se. Urdu/Arabic
+     lines right-to-left tarteeb mein rehti hain. */
+  function layoutText(data) {
+    var raw = data && data.text ? data.text : '';
+    var lines = (data && data.lines ? data.lines : []).filter(function (l) {
+      return l && l.text && l.text.trim() && l.bbox;
+    });
+    if (!lines.length) return cleanLayoutText(raw);
+    lines = lines.slice().sort(function (a, b) {
+      return (a.bbox.y0 - b.bbox.y0) || (a.bbox.x0 - b.bbox.x0);
+    });
+    var heights = lines.map(function (l) { return Math.max(1, l.bbox.y1 - l.bbox.y0); })
+      .sort(function (a, b) { return a - b; });
+    var medH = heights[Math.floor(heights.length / 2)] || 20;
+    var charWidths = [];
+    lines.forEach(function (l) {
+      (l.words || []).forEach(function (w) {
+        if (w.text && w.text.length > 1 && w.bbox) charWidths.push((w.bbox.x1 - w.bbox.x0) / w.text.length);
+      });
+    });
+    charWidths.sort(function (a, b) { return a - b; });
+    var charW = charWidths.length ? Math.max(4, charWidths[Math.floor(charWidths.length / 2)]) : medH * 0.5;
+    var minX0 = Math.min.apply(null, lines.map(function (l) { return l.bbox.x0; }));
+    var maxX1 = Math.max.apply(null, lines.map(function (l) { return l.bbox.x1; }));
+    var out = [], prev = null;
+    lines.forEach(function (l) {
+      var lineText = l.text.replace(/\s+/g, ' ').trim();
+      var arabic = (lineText.match(/[\u0600-\u06FF]/g) || []).length;
+      var latin = (lineText.match(/[A-Za-z]/g) || []).length;
+      var rtl = arabic > latin;
+      var words = (l.words || []).filter(function (w) { return w.text && w.text.trim() && w.bbox; });
+      if (words.length > 1) {
+        words = words.slice().sort(function (a, b) { return rtl ? b.bbox.x0 - a.bbox.x0 : a.bbox.x0 - b.bbox.x0; });
+        var built = words[0].text.trim();
+        for (var i = 1; i < words.length; i++) {
+          var gap = rtl ? words[i - 1].bbox.x0 - words[i].bbox.x1
+                        : words[i].bbox.x0 - words[i - 1].bbox.x1;
+          var spaces = gap > charW * 2.2
+            ? Math.max(2, Math.min(16, Math.round(gap / charW)))
+            : 1;
+          built += new Array(spaces + 1).join(' ') + words[i].text.trim();
+        }
+        lineText = built;
+      }
+      /* Indent: line baqiyon se andar se shuru ho to spaces */
+      var indentPx = rtl ? (maxX1 - l.bbox.x1) : (l.bbox.x0 - minX0);
+      var indent = indentPx > charW * 1.6
+        ? new Array(Math.max(2, Math.min(12, Math.round(indentPx / charW))) + 1).join(' ')
+        : '';
+      /* Paragraph gap: lines ke darmiyan bara fasla = khaali line */
+      if (prev && (l.bbox.y0 - prev.bbox.y1) > medH * 1.45) out.push('');
+      out.push(indent + lineText);
+      prev = l;
+    });
+    return cleanLayoutText(out.join('\n'));
+  }
+  function cleanLayoutText(t) {
+    return (t || '')
+      .replace(/\r/g, '')
+      .split('\n')
+      .map(function (l) { return l.replace(/\s+$/, ''); })
+      .join('\n')
+      .replace(/\n{3,}/g, '\n\n')
+      .replace(/^\n+|\n+$/g, '');
+  }
+
+  /* ── Stylish font accuracy ──
+     Script/decorative/outline font par pehla pass aksar line chor deta
+     hai ya haroof tor deta hai. Aisi surat mein (kam confidence ya doosri
+     script ke haroof ghus aayen) pic ko saaf kar ke dobara parhtay hain:
+     grayscale -> Otsu threshold (background safed, text kala, dark pic
+     ulta kar ke) -> haroof halke se motay (dilate) taake patli script
+     aur outline font ke haroof jud jayen. Test mein yehi tareeqa script
+     font ki gayab line wapas laya aur outline font bilkul sahi parha.
+     Normal saaf pic par ye pass nahi chalta, scan tez rehta hai.
+     Nikla text hamesha web ke default font mein show hota hai. */
+  function enhancedCanvas(src, radius) {
+    try {
+      var w = src.width, h = src.height;
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      var x = c.getContext('2d');
+      x.drawImage(src, 0, 0);
+      var img = x.getImageData(0, 0, w, h), d = img.data;
+      var lum = new Uint8Array(w * h), hist = new Array(256).fill(0);
+      for (var i = 0, j = 0; i < d.length; i += 4, j++) {
+        var l = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+        lum[j] = l; hist[l]++;
+      }
+      var total = w * h, sum = 0, k;
+      for (k = 0; k < 256; k++) sum += k * hist[k];
+      var sumB = 0, wB = 0, max = 0, thr = 127;
+      for (k = 0; k < 256; k++) {
+        wB += hist[k]; if (!wB) continue;
+        var wF = total - wB; if (!wF) break;
+        sumB += k * hist[k];
+        var mB = sumB / wB, mF = (sum - sumB) / wF;
+        var v = wB * wF * (mB - mF) * (mB - mF);
+        if (v > max) { max = v; thr = k; }
+      }
+      /* Background aam tor par bari class hoti hai; dark background ho to
+         ulta kar do taake text hamesha kala, background safed rahay. */
+      var darkCount = 0;
+      for (k = 0; k <= thr; k++) darkCount += hist[k];
+      var invert = darkCount > total / 2;
+      var bin = new Uint8Array(total);
+      for (j = 0; j < total; j++) {
+        var isDark = lum[j] <= thr;
+        bin[j] = (isDark !== invert) ? 0 : 255;
+      }
+      if (radius > 0) {
+        /* Dilate: separable min-filter (pehle horizontal, phir vertical) */
+        var tmp = new Uint8Array(total), r = radius, xx, yy, o;
+        for (yy = 0; yy < h; yy++) for (xx = 0; xx < w; xx++) {
+          var m = 255;
+          for (o = -r; o <= r; o++) { var nx = xx + o; if (nx >= 0 && nx < w) m = Math.min(m, bin[yy * w + nx]); }
+          tmp[yy * w + xx] = m;
+        }
+        for (yy = 0; yy < h; yy++) for (xx = 0; xx < w; xx++) {
+          var m2 = 255;
+          for (o = -r; o <= r; o++) { var ny = yy + o; if (ny >= 0 && ny < h) m2 = Math.min(m2, tmp[ny * w + xx]); }
+          bin[yy * w + xx] = m2;
+        }
+      }
+      for (i = 0, j = 0; i < d.length; i += 4, j++) {
+        d[i] = d[i + 1] = d[i + 2] = bin[j]; d[i + 3] = 255;
+      }
+      x.putImageData(img, 0, 0);
+      return c;
+    } catch (e) { return src; }
+  }
+  function textScore(text, conf) {
+    if (!text) return -999;
+    var words = text.trim().split(/\s+/).filter(Boolean);
+    var symbols = (text.match(/[^\w\s\u0600-\u06FF\u0900-\u097F.,!?'"()\-:;\/&%]/g) || []).length;
+    return (typeof conf === 'number' ? conf : 50)
+      + Math.min(words.length, 24) * 0.4
+      - (text.length ? symbols / text.length * 60 : 0);
+  }
+  function wordCount(t) { return t && t.trim() ? t.trim().split(/\s+/).length : 0; }
+
+  /* Confirm/enhance pass: pehla auto pass script pehchanta hai, phir
+     zaroorat par usi script ka khaas pass saaf ki hui pic par chalta hai.
+     User kuch select nahi karta. */
+  function refineResult(text, image, confidence) {
     var arabic = (text.match(/[\u0600-\u06FF]/g) || []).length;
     var deva = (text.match(/[\u0900-\u097F]/g) || []).length;
     var latin = (text.match(/[A-Za-z]/g) || []).length;
     var total = arabic + deva + latin;
     if (!total) return Promise.resolve(text);
-    if (deva / total >= 0.5) {
-      setProgress(88, 'Hindi confirm kar raha hai…');
-      return Tesseract.recognize(currentFile, 'hin', tessOpts()).then(function (r) {
-        var t = (r && r.data && r.data.text ? r.data.text : '').trim();
-        return t || text;
-      }).catch(function () { return text; });
+    var conf = typeof confidence === 'number' ? confidence : 50;
+    /* Doosri script ke chand haroof ghus aana = language interference */
+    var counts = [latin, arabic, deva].sort(function (a, b) { return b - a; });
+    var stray = counts[0] / total >= 0.6 && counts[1] > 0 && counts[1] / total < 0.18;
+    /* Pehla pass saaf parh le to doosra pass nahi (scan tez rehta hai) */
+    if (conf >= 90 && !stray) return Promise.resolve(text);
+
+    var lang, latinDominant = latin / total >= 0.5;
+    if (deva / total >= 0.5) lang = 'hin';
+    else if (arabic / total >= 0.5) lang = 'urd+ara';
+    else if (latinDominant) lang = 'eng';
+    else lang = AUTO_LANG;
+    var isCanvas = image && image.tagName === 'CANVAS';
+    var radius = isCanvas && image.width >= 1100 ? 2 : 1;
+    setProgress(88, latinDominant && conf < 85
+      ? 'Stylish font saaf kar ke dobara parh raha hai…'
+      : 'Text confirm kar raha hai…');
+
+    var best = { text: text, conf: conf, score: textScore(text, conf) };
+    function tryPass(img, psm) {
+      return ensureWorker(lang).then(function (w) {
+        return w.setParameters({ tessedit_pageseg_mode: String(psm), preserve_interword_spaces: '1' })
+          .then(function () { return w.recognize(img); });
+      }).then(function (r) {
+        var t = r && r.data ? layoutText(r.data) : '';
+        var cf = r && r.data && typeof r.data.confidence === 'number' ? r.data.confidence : 0;
+        return { text: t, conf: cf, score: textScore(t, cf) };
+      }).catch(function () { return null; });
     }
-    if (arabic / total >= 0.6 && latin / total < 0.2) {
-      setProgress(88, 'Urdu / Arabic confirm kar raha hai…');
-      return Promise.all([
-        Tesseract.recognize(currentFile, 'urd', tessOpts()).catch(function () { return null; }),
-        Tesseract.recognize(currentFile, 'ara', tessOpts()).catch(function () { return null; })
-      ]).then(function (rs) {
-        var urdT = rs[0] && rs[0].data ? rs[0].data.text.trim() : '';
-        var araT = rs[1] && rs[1].data ? rs[1].data.text.trim() : '';
-        /* Urdu ke khaas haroof (ے ٹ ڈ ڑ ں) hon to Urdu, warna Arabic */
-        var urduMarks = (urdT.match(/[ےٹڈڑںۓ]/g) || []).length;
-        if (urduMarks >= 1 && urdT) return urdT;
-        return araT || urdT || text;
+    var chain = Promise.resolve();
+    /* Pass A: saaf + motay haroof (stylish/script/outline ke liye best) */
+    chain = chain.then(function () {
+      return tryPass(isCanvas ? enhancedCanvas(image, radius) : image, 3).then(function (cand) {
+        if (!cand || !cand.text) return;
+        if (latinDominant) {
+          /* Latin stylish mein enhanced pass test mein sab se sahi tha —
+             confidence thora kam ho tab bhi usi ko rakho, bashartay
+             text adhoora na ho. */
+          if (cand.conf >= 55 && wordCount(cand.text) >= Math.max(1, wordCount(best.text) - 1)) best = cand;
+        } else if (cand.score > best.score + 4 && wordCount(cand.text) >= wordCount(best.text) - 1) {
+          best = cand;
+        }
       });
-    }
-    return Promise.resolve(text);
+    });
+    /* Pass B: abhi bhi kamzor ho to asal pic par khaas language + block mode */
+    chain = chain.then(function () {
+      if (best.conf >= 82 && !stray) return;
+      return tryPass(image, 6).then(function (cand) {
+        if (cand && cand.text && cand.score > best.score + 3) best = cand;
+      });
+    });
+    /* Pass C: sirf threshold, baghair motay haroof (patla font kabhi is se saaf) */
+    chain = chain.then(function () {
+      if (best.conf >= 82 || !isCanvas) return;
+      return tryPass(enhancedCanvas(image, 0), 6).then(function (cand) {
+        if (cand && cand.text && cand.score > best.score + 3) best = cand;
+      });
+    });
+    return chain.then(function () {
+      /* Agli scan ke liye mode wapas auto */
+      if (ocrWorker) ocrWorker.setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' }).catch(function () {});
+      return best.text || text;
+    }).catch(function () { return text; });
   }
 
   /* ── Translate (optional, default OFF) ──
@@ -250,6 +531,7 @@
     previewImg.src = currentUrl;
     dropEmpty.hidden = true;
     dropFilled.hidden = false;
+    dropBox.classList.add('has-img'); /* box pic ki shape ke hisaab se fit */
     imgActions.hidden = false;
     imgName.textContent = file.name || 'Pasted image';
     scanBtn.disabled = false;
@@ -257,7 +539,9 @@
     resultText.value = ''; trResult.value = ''; trCopy.disabled = true;
     clearDetected(); paintCount();
     toast('Image ready — text nikaal raha hoon ✦');
-    setTimeout(function () { startScan(); }, 350);
+    warmScanner();
+    prepareImage(file); /* scan se pehle hi tayyar, parallel */
+    setTimeout(function () { startScan(); }, 60);
   }
   function removeImage() {
     if (currentUrl) URL.revokeObjectURL(currentUrl);
@@ -265,6 +549,8 @@
     previewImg.removeAttribute('src');
     dropEmpty.hidden = false;
     dropFilled.hidden = true;
+    dropBox.classList.remove('has-img');
+    preparedPromise = null; preparedFor = null;
     imgActions.hidden = true;
     scanBtn.disabled = true;
     fileInput.value = '';
@@ -320,10 +606,21 @@
   resultText.addEventListener('input', paintCount);
   paintCount();
 
-  function setProgress(pct, label) {
+  /* Loading bar hamesha aagay barhti hai, peechay nahi jaati (packs aik
+     aik kar ke load hon to percent reset hota tha, bar ulta chalti lagti
+     thi). Sath guzra waqt bhi dikhta hai taake loading atki na lagay. */
+  var progMax = 0, progLabel = '', scanStartAt = 0, progTimer = null;
+  function paintProgress() {
     progressWrap.hidden = false;
-    progressFill.style.width = Math.max(2, Math.min(100, pct)) + '%';
-    if (label) progressTxt.textContent = label;
+    progressFill.style.width = Math.max(2, Math.min(100, progMax)) + '%';
+    var secs = scanStartAt ? Math.floor((Date.now() - scanStartAt) / 1000) : 0;
+    progressTxt.textContent = progLabel + (secs >= 3 && progMax < 100 ? ' · ' + secs + 's' : '');
+  }
+  function setProgress(pct, label, force) {
+    if (force) progMax = 0;
+    progMax = Math.max(progMax, Math.min(100, pct));
+    if (label) progLabel = label;
+    paintProgress();
   }
 
   /* ── Scan (asal OCR) ── */
@@ -337,28 +634,45 @@
     scanning = true;
     scanBtn.disabled = true; /* label barkarar: "Extract text" hi rehta hai */
     scanBeam.hidden = false;
-    setProgress(3, 'Preparing scanner…');
+    scanStartAt = Date.now();
+    clearInterval(progTimer);
+    progTimer = setInterval(paintProgress, 1000);
+    var workerReady = !!(ocrWorker && ocrLang === AUTO_LANG);
+    setProgress(3, workerReady ? 'Text parh raha hai…' : 'Scanner tayyar ho raha hai (pehli dafa thora waqt lagta hai)…', true);
     toast('Reading text…', 0);
+    currentLogger = function (m) {
+      if (!m || typeof m.progress !== 'number') return;
+      var pct = Math.round(m.progress * 100);
+      if (m.status === 'loading tesseract core' || m.status === 'initializing tesseract') {
+        setProgress(5 + pct * 0.15, 'Scanner engine load ho raha hai… ' + pct + '%');
+      } else if (m.status === 'loading language traineddata') {
+        setProgress(20 + pct * 0.3, 'Language packs load ho rahe hain… ' + pct + '%');
+      } else if (m.status === 'initializing api') {
+        setProgress(52, 'Parhne ki tayyari…');
+      } else if (m.status === 'recognizing text') {
+        setProgress(55 + pct * 0.42, 'Language pehchan kar text parh raha hai… ' + pct + '%');
+      }
+    };
 
+    var scanFile = currentFile;
     var scanTimeout = new Promise(function (_, reject) {
       setTimeout(function () { reject(new Error('timeout')); }, 180000);
     });
-    Promise.race([Tesseract.recognize(currentFile, AUTO_LANG, tessOpts(function (m) {
-        if (!m || typeof m.progress !== 'number') return;
-        var pct = Math.round(m.progress * 100);
-        if (m.status === 'loading tesseract core' || m.status === 'initializing tesseract') {
-          setProgress(5 + pct * 0.15, 'Loading scanner engine… ' + pct + '%');
-        } else if (m.status === 'loading language traineddata') {
-          setProgress(20 + pct * 0.35, 'Auto-detect packs load ho rahe hain… ' + pct + '%');
-        } else if (m.status === 'initializing api') {
-          setProgress(58, 'Preparing to read…');
-        } else if (m.status === 'recognizing text') {
-          setProgress(60 + pct * 0.4, 'Language pehchan kar text parh raha hai… ' + pct + '%');
-        }
-      })), scanTimeout]).then(function (res) {
-      var first = (res && res.data && res.data.text ? res.data.text : '').trim();
-      return first ? refineResult(first) : first;
+    var work = Promise.all([ensureWorker(AUTO_LANG), prepareImage(scanFile)]).then(function (rw) {
+      setProgress(55, 'Language pehchan kar text parh raha hai…');
+      return rw[0].setParameters({ tessedit_pageseg_mode: '3', preserve_interword_spaces: '1' })
+        .catch(function () {})
+        .then(function () { return rw[0].recognize(rw[1]); })
+        .then(function (res) { return { res: res, image: rw[1] }; });
+    });
+    Promise.race([work, scanTimeout]).then(function (out) {
+      var first = out.res && out.res.data ? layoutText(out.res.data) : '';
+      var conf = out.res && out.res.data ? out.res.data.confidence : null;
+      return first ? refineResult(first, out.image, conf) : first;
     }).then(function (text) {
+      /* Tarteeb barkarar: paragraph ki khaali line aur indent rehta hai,
+         sirf fazool zyada khaali lines aik ho jati hain */
+      text = cleanLayoutText(text || '');
       setProgress(100, 'Done ✦');
       if (text) {
         resultText.value = text;
@@ -372,9 +686,13 @@
         toast('No text found — saaf, seedhi image try karein');
       }
     }).catch(function () {
+      resetWorker(); /* atka huwa worker khatam, dobara try saaf shuru ho */
+      warmStarted = false;
       toast('Scan nahi ho saka — dobara try karein, image saaf aur seedhi ho');
     }).then(function () {
       scanning = false;
+      currentLogger = null;
+      clearInterval(progTimer);
       scanBtn.disabled = !currentFile;
       scanBeam.hidden = true;
       setTimeout(function () { progressWrap.hidden = true; }, 900);

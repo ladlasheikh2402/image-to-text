@@ -1124,3 +1124,27 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 @media(max-width:860px){
   .topbar-in .top-actions{margin-left:auto}
 }
+
+/* ── Rectangle pic fit (2026-12-20) ──
+   Bari rectangle (wide/tall) pic grid pane ko phaila deti thi aur box
+   layout kharab ho jata tha. Ab pane shrink ho sakta hai, pic hamesha
+   box ke andar poori fit (crop nahi), aur box ki height pic ki shape
+   ke hisaab se khud set ho jati hai — wide pic par box chota, tall
+   pic par box lamba (cap ke sath). Scan beam bhi pic ke barabar. */
+.desk-grid>*{min-width:0}
+.pane{min-width:0}
+.drop{max-width:100%}
+.drop.has-img{min-height:0;padding:14px}
+.drop-filled{width:fit-content;max-width:100%;margin:0 auto;min-width:0}
+.drop-filled img{width:auto;height:auto;max-width:100%;max-height:min(460px,68vh);object-fit:contain}
+.scan-beam{left:0;right:0}
+.img-actions{flex-wrap:wrap}
+.img-name{min-width:0}
+@media(max-width:640px){
+  .drop.has-img{padding:10px}
+  .drop-filled img{max-height:62vh}
+}
+
+/* Extracted text hamesha web ke default font mein (pic ka stylish font
+   text par nahi aata) — Urdu/Arabic par Nastaliq sirf parhne ki asaani ke liye */
+#resultText{font-family:'Space Grotesk',system-ui,sans-serif}
