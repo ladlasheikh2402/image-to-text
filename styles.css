@@ -1109,3 +1109,12 @@ html[data-theme="dark"] .drop{background:linear-gradient(165deg,#121024,#0D0B1E)
 html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important;scrollbar-gutter:auto!important}
 html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!important;height:0!important;display:none!important}
 *::-webkit-scrollbar-thumb,*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent!important;border:0!important}
+
+
+/* ══ SOCIAL BUTTONS BG REMOVE 2026-12-20 — social buttons ka bg
+   nahi, hover par icon + border app ke indigo/lime accent color ke.
+   Contact icons/footer design baqi untouched. ══ */
+footer .foot-card .foot-grid .soc a{background:transparent!important;box-shadow:none}
+.foot .soc a:hover,footer .foot-card .foot-grid .soc a:hover{background:transparent!important;border-color:var(--lime2)!important;color:var(--lime2)!important;transform:translateY(-4px);box-shadow:none;text-decoration:none!important}
+.foot .soc a:hover i,footer .foot-card .foot-grid .soc a:hover i{color:var(--lime2)!important}
+@media(prefers-reduced-motion:reduce){.foot .soc a:hover,footer .foot-card .foot-grid .soc a:hover{transform:none}}

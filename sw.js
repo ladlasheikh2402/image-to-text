@@ -1,5 +1,5 @@
 /* Image to Text by Sheikh Ali — service worker (cache-first, same-origin only). */
-const CACHE_NAME = 'image-to-text-v17';
+const CACHE_NAME = 'image-to-text-v18';
 const PRECACHE = [
   './',
   'index.html',
