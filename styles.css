@@ -1148,3 +1148,43 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{width:0!imp
 /* Extracted text hamesha web ke default font mein (pic ka stylish font
    text par nahi aata) — Urdu/Arabic par Nastaliq sirf parhne ki asaani ke liye */
 #resultText{font-family:'Space Grotesk',system-ui,sans-serif}
+
+/* ── Translate all-languages styled dropdown (2026-12-20) ──
+   Custom dropdown: panel ki height JS viewport ke hisaab se rakhta hai
+   taake patti screen ke bottom se na lagay, thori upar rahay. */
+.tr-lang{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tr-lang-label{font-size:13px;font-weight:700;color:var(--muted)}
+.tr-dd{position:relative}
+.tr-native{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.tr-dd-btn{font:inherit;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:10px;min-width:216px;justify-content:space-between;padding:11px 15px;border-radius:14px;border:1.5px solid color-mix(in srgb,#4F46E5 42%,var(--line2));background:linear-gradient(135deg,color-mix(in srgb,#4F46E5 9%,var(--card)),color-mix(in srgb,var(--lime) 10%,var(--card)));color:var(--ink);cursor:pointer;transition:.2s;box-shadow:0 10px 24px -16px rgba(49,46,129,.65)}
+.tr-dd-btn:hover{border-color:#4F46E5;transform:translateY(-1px);box-shadow:0 14px 28px -16px rgba(49,46,129,.75)}
+.tr-dd-btn .fa-globe{color:#4F46E5;font-size:16px}
+html[data-theme="dark"] .tr-dd-btn .fa-globe{color:#A5B4FC}
+.tr-dd-label{flex:1;text-align:left;white-space:nowrap}
+.tr-dd-chev{font-size:12px;color:var(--muted);transition:.25s}
+.tr-dd.open .tr-dd-chev{transform:rotate(180deg)}
+.tr-dd-panel{position:absolute;left:0;top:calc(100% + 8px);z-index:80;width:min(320px,calc(100vw - 40px));display:flex;flex-direction:column;background:var(--card);border:1.5px solid color-mix(in srgb,#4F46E5 38%,var(--line2));border-radius:18px;box-shadow:0 30px 64px -22px rgba(30,27,75,.55),0 12px 28px -14px rgba(101,163,13,.45);padding:10px;overflow:hidden;animation:trddin .18s ease}
+.tr-dd-panel[hidden]{display:none}
+.tr-dd-panel.up{top:auto;bottom:calc(100% + 8px)}
+@keyframes trddin{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.tr-dd-panel.up{animation-name:trddup}
+@keyframes trddup{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.tr-dd-search{display:flex;align-items:center;gap:9px;padding:2px 4px 10px;border-bottom:1px dashed var(--line2)}
+.tr-dd-search i{color:#4F46E5;font-size:14px}
+html[data-theme="dark"] .tr-dd-search i{color:#A5B4FC}
+.tr-dd-search input{flex:1;min-width:0;font:inherit;font-size:15px;font-weight:600;border:0;outline:none;background:transparent;color:var(--ink)}
+.tr-dd-search input::placeholder{color:var(--muted);font-weight:500}
+.tr-dd-list{overflow-y:auto;display:grid;gap:2px;padding-top:8px;overscroll-behavior:contain}
+.tr-dd-group{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:8px 12px 4px}
+.tr-dd-opt{font:inherit;font-size:15px;font-weight:600;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:var(--ink2);cursor:pointer;transition:.15s}
+.tr-dd-opt:hover{background:linear-gradient(90deg,color-mix(in srgb,#4F46E5 12%,transparent),color-mix(in srgb,var(--lime) 14%,transparent));color:var(--ink)}
+.tr-dd-opt.sel{background:linear-gradient(90deg,#4F46E5,#65A30D);color:#fff}
+.tr-dd-opt.sel i{font-size:13px}
+.tr-dd-none{font-size:13.5px;color:var(--muted);font-weight:600;text-align:center;padding:16px 8px 10px}
+@media(max-width:640px){
+  .tr-lang{width:100%}
+  .tr-dd{flex:1}
+  .tr-dd-btn{width:100%;min-width:0}
+  .tr-dd-panel{width:min(340px,calc(100vw - 24px))}
+}
+@media(prefers-reduced-motion:reduce){.tr-dd-panel{animation:none}.tr-dd-chev{transition:none}}

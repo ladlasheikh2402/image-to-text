@@ -586,6 +586,122 @@
      translation service ko jata hai, image kabhi nahi. */
   var trToggle = $('trToggle'), trBody = $('trBody'), trTarget = $('trTarget'),
       trBtn = $('trBtn'), trResult = $('trResult'), trCopy = $('trCopy'), trNote = $('trNote');
+  /* Translate ki ALL languages (Google Translate supported) — popular
+     pehle, phir baqi alphabetical. Custom styled dropdown hai, native
+     select sirf value rakhne ke liye hidden hai. */
+  var TR_LANGS = [
+    ['ur','اردو Urdu'],['en','English'],['ar','العربية Arabic'],['hi','Hindi'],
+    ['ps','Pashto'],['sd','Sindhi'],['pa','Punjabi'],['fa','Persian'],
+    ['tr','Turkish'],['fr','French'],['de','German'],['es','Spanish'],
+    ['af','Afrikaans'],['sq','Albanian'],['am','Amharic'],['hy','Armenian'],
+    ['as','Assamese'],['ay','Aymara'],['az','Azerbaijani'],['bm','Bambara'],
+    ['eu','Basque'],['be','Belarusian'],['bn','Bengali'],['bho','Bhojpuri'],
+    ['bs','Bosnian'],['bg','Bulgarian'],['ca','Catalan'],['ceb','Cebuano'],
+    ['ny','Chichewa'],['zh-CN','Chinese (Simplified)'],['zh-TW','Chinese (Traditional)'],
+    ['co','Corsican'],['hr','Croatian'],['cs','Czech'],['da','Danish'],
+    ['dv','Dhivehi'],['doi','Dogri'],['nl','Dutch'],['eo','Esperanto'],
+    ['et','Estonian'],['ee','Ewe'],['fil','Filipino'],['fi','Finnish'],
+    ['fy','Frisian'],['gl','Galician'],['ka','Georgian'],['el','Greek'],
+    ['gn','Guarani'],['gu','Gujarati'],['ht','Haitian Creole'],['ha','Hausa'],
+    ['haw','Hawaiian'],['he','Hebrew'],['hmn','Hmong'],['hu','Hungarian'],
+    ['is','Icelandic'],['ig','Igbo'],['ilo','Ilocano'],['id','Indonesian'],
+    ['ga','Irish'],['it','Italian'],['ja','Japanese'],['jw','Javanese'],
+    ['kn','Kannada'],['kk','Kazakh'],['km','Khmer'],['rw','Kinyarwanda'],
+    ['gom','Konkani'],['ko','Korean'],['kri','Krio'],['ku','Kurdish (Kurmanji)'],
+    ['ckb','Kurdish (Sorani)'],['ky','Kyrgyz'],['lo','Lao'],['la','Latin'],
+    ['lv','Latvian'],['ln','Lingala'],['lt','Lithuanian'],['lg','Luganda'],
+    ['lb','Luxembourgish'],['mk','Macedonian'],['mai','Maithili'],['mg','Malagasy'],
+    ['ms','Malay'],['ml','Malayalam'],['mt','Maltese'],['mi','Maori'],
+    ['mr','Marathi'],['mni-Mtei','Meiteilon (Manipuri)'],['lus','Mizo'],
+    ['mn','Mongolian'],['my','Myanmar'],['ne','Nepali'],['no','Norwegian'],
+    ['or','Odia'],['om','Oromo'],['pl','Polish'],['pt','Portuguese'],
+    ['qu','Quechua'],['ro','Romanian'],['ru','Russian'],['sm','Samoan'],
+    ['sa','Sanskrit'],['gd','Scots Gaelic'],['nso','Sepedi'],['sr','Serbian'],
+    ['st','Sesotho'],['sn','Shona'],['si','Sinhala'],['sk','Slovak'],
+    ['sl','Slovenian'],['so','Somali'],['su','Sundanese'],['sw','Swahili'],
+    ['sv','Swedish'],['tg','Tajik'],['ta','Tamil'],['tt','Tatar'],
+    ['te','Telugu'],['th','Thai'],['ti','Tigrinya'],['ts','Tsonga'],
+    ['tk','Turkmen'],['ak','Twi'],['uk','Ukrainian'],['ug','Uyghur'],
+    ['uz','Uzbek'],['vi','Vietnamese'],['cy','Welsh'],['xh','Xhosa'],
+    ['yi','Yiddish'],['yo','Yoruba'],['zu','Zulu']
+  ];
+  var trDd = $('trDd'), trDdBtn = $('trDdBtn'), trDdPanel = $('trDdPanel'),
+      trDdList = $('trDdList'), trDdSearch = $('trDdSearch'),
+      trDdLabel = $('trDdLabel'), trDdNone = $('trDdNone');
+  trTarget.innerHTML = TR_LANGS.map(function (l) {
+    return '<option value="' + l[0] + '">' + l[1] + '</option>';
+  }).join('');
+  trTarget.value = 'ur';
+  function trDdRender(filter) {
+    var q = (filter || '').trim().toLowerCase(), html = '', shown = 0;
+    TR_LANGS.forEach(function (l, i) {
+      if (q && l[1].toLowerCase().indexOf(q) === -1 && l[0].toLowerCase().indexOf(q) === -1) return;
+      if (!q && i === 0) html += '<p class="tr-dd-group">Popular</p>';
+      if (!q && i === 12) html += '<p class="tr-dd-group">All languages</p>';
+      var sel = l[0] === trTarget.value;
+      html += '<button type="button" class="tr-dd-opt' + (sel ? ' sel' : '') +
+        '" role="option" aria-selected="' + sel + '" data-code="' + l[0] + '">' +
+        '<span>' + l[1] + '</span>' +
+        (sel ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : '') + '</button>';
+      shown++;
+    });
+    trDdList.innerHTML = html;
+    trDdNone.hidden = shown > 0;
+  }
+  function trDdClose() {
+    trDdPanel.hidden = true;
+    trDdBtn.setAttribute('aria-expanded', 'false');
+    trDd.classList.remove('open');
+  }
+  function trDdOpen() {
+    trDdRender('');
+    trDdSearch.value = '';
+    trDdPanel.hidden = false;
+    trDdBtn.setAttribute('aria-expanded', 'true');
+    trDd.classList.add('open');
+    /* Dropdown patti screen ke bottom se chipkay nahi: neechay jagah
+       kam ho to upar khulti hai, aur height itni rakhtay hain ke
+       bottom se kam az kam 18px gap hamesha rahay. */
+    var r = trDdBtn.getBoundingClientRect();
+    var below = window.innerHeight - r.bottom - 26;
+    var above = r.top - 26;
+    var up = below < 260 && above > below;
+    var avail = Math.max(170, Math.min(360, up ? above : below));
+    trDdPanel.classList.toggle('up', up);
+    trDdPanel.style.maxHeight = avail + 'px';
+    /* Panel left/right screen se bahir na jaye — dono taraf gap. */
+    trDdPanel.style.left = '0px';
+    var pr = trDdPanel.getBoundingClientRect();
+    var wantLeft = Math.max(12, Math.min(pr.left, window.innerWidth - 12 - pr.width));
+    trDdPanel.style.left = (wantLeft - r.left) + 'px';
+    trDdList.style.maxHeight = (avail - 62) + 'px';
+    var sel = trDdList.querySelector('.sel');
+    if (sel) trDdList.scrollTop = Math.max(0, sel.offsetTop - 70);
+    if (window.innerWidth > 640) trDdSearch.focus({ preventScroll: true });
+  }
+  trDdBtn.addEventListener('click', function () {
+    if (trDdPanel.hidden) trDdOpen(); else trDdClose();
+  });
+  trDdSearch.addEventListener('input', function () { trDdRender(trDdSearch.value); });
+  trDdList.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.tr-dd-opt') : null;
+    if (!b) return;
+    var code = b.getAttribute('data-code');
+    var changed = code !== trTarget.value;
+    trTarget.value = code;
+    TR_LANGS.forEach(function (l) { if (l[0] === code) trDdLabel.textContent = l[1]; });
+    trDdClose();
+    trDdBtn.focus({ preventScroll: true });
+    if (changed) trTarget.dispatchEvent(new Event('change'));
+  });
+  document.addEventListener('click', function (e) {
+    if (!trDdPanel.hidden && !trDd.contains(e.target)) trDdClose();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !trDdPanel.hidden) { trDdClose(); trDdBtn.focus({ preventScroll: true }); }
+  });
+  window.addEventListener('resize', function () { if (!trDdPanel.hidden) trDdClose(); });
+  window.addEventListener('scroll', function () { if (!trDdPanel.hidden) trDdClose(); }, { passive: true });
   trToggle.addEventListener('change', function () {
     trBody.hidden = !trToggle.checked;
     if (trToggle.checked && resultText.value.trim()) doTranslate();
@@ -639,7 +755,7 @@
     chain.then(function () {
       if (mySeq !== trSeq) return; /* purani translation nayi ko overwrite na kare */
       trResult.value = out.join('');
-      trResult.classList.toggle('rtl', ['ur','ar','fa','ps','sd','he'].indexOf(to) !== -1);
+      trResult.classList.toggle('rtl', ['ur','ar','fa','ps','sd','he','yi','ug','ckb','dv'].indexOf(to) !== -1);
       trCopy.disabled = !trResult.value.trim();
       toast('Translation ready ✦');
     }).catch(function () {
