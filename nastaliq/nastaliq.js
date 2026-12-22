@@ -8,6 +8,7 @@
   'use strict';
   var BASE = 'nastaliq/';
   var readyPromise = null;
+  var mediumPromise = null;
 
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
@@ -17,7 +18,23 @@
     });
   }
 
-  function ensure() {
+  function ensure(medium) {
+    if (medium) {
+      if (mediumPromise) return mediumPromise;
+      /* Medium sirf sajawati poster par lazy load (speed manage):
+         clean/English par ye download hi nahi hota. */
+      mediumPromise = ensure(false).then(function (env) {
+        var opts = { executionProviders: ['wasm'], graphOptimizationLevel: 'all' };
+        return Promise.all([
+          env.ort.InferenceSession.create(BASE + 'rec-medium.onnx', opts),
+          fetch(BASE + 'codec-medium.json').then(function (r) { return r.json(); })
+        ]).then(function (r) {
+          return { ort: env.ort, det: env.det, rec: r[0], chars: r[1], medium: true };
+        });
+      });
+      mediumPromise.catch(function () { mediumPromise = null; });
+      return mediumPromise;
+    }
     if (readyPromise) return readyPromise;
     readyPromise = loadScript(BASE + 'ort.wasm.min.js').then(function () {
       var ort = window.ort;
@@ -227,8 +244,8 @@
     return chain.then(function () { return out; });
   }
 
-  function run(canvas, onProgress) {
-    return ensure().then(function (env) {
+  function run(canvas, onProgress, opts) {
+    return ensure(!!(opts && opts.medium)).then(function (env) {
       if (onProgress) onProgress('Nastaliq model text parh raha hai…');
       var _t0 = Date.now();
       return detect(env, canvas).then(function (boxes) {
@@ -242,15 +259,26 @@
              wo bhi aik hi batch mein */
           var retryIdx = [];
           first.forEach(function (r, i) {
-            /* Invert retry sirf kamzor line par (speed): dark banner
-               wali line pehle pass mein saaf parhi jaye to dobara nahi */
-            if (r.conf < 0.6) retryIdx.push(i);
+            /* Banner fix: dark banner par normal pass Latin garble
+               conf 0.63-0.67 de deta tha, is liye invert chalta hi
+               nahi tha aur 'ya Baais ya Noor' wali line gayab thi.
+               Ab Arabic haroof <3 hon to bhi invert retry (gated,
+               sirf aisi lines — speed cost chota). */
+            var ar = (r.text.match(/[\u0600-\u06FF]/g) || []).length;
+            if (r.conf < 0.6 || (ar < 3 && r.text.trim().length >= 1)) retryIdx.push(i);
           });
           function finish(second) {
             var results = [];
             boxes.forEach(function (box, i) {
               var best = first[i];
-              if (second && second[i] && second[i].conf > best.conf) best = second[i];
+              if (second && second[i]) {
+                var ar1 = (best.text.match(/[\u0600-\u06FF]/g) || []).length;
+                var ar2 = (second[i].text.match(/[\u0600-\u06FF]/g) || []).length;
+                /* Script-aware pick: Arabic result Latin garble se
+                   behtar hai chahe conf thora kam ho */
+                if (ar2 >= 3 && ar1 < 3) best = second[i];
+                else if (second[i].conf > best.conf && !(ar1 >= 3 && ar2 < 3)) best = second[i];
+              }
               var text = logical(best.text);
               if (text && best.conf >= 0.34) {
                 results.push({ text: text, conf: best.conf, bbox: box });

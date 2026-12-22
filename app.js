@@ -523,10 +523,10 @@
   /* Nastaliq model (browser, lifetime free): Urdu/Arabic script pic par
      Tesseract se bohat behtar. Model idle mein preload ho jata hai,
      is liye scan par aam tor par tayyar milta hai. */
-  function nastaliqPass(image) {
+  function nastaliqPass(image, medium) {
     if (!window.NastaliqOCR || !image || image.tagName !== 'CANVAS') return Promise.resolve(null);
-    setProgress(89, 'Nastaliq model text parh raha hai…');
-    return window.NastaliqOCR.run(image, function (msg) { setProgress(91, msg); })
+    setProgress(89, medium ? 'Behtar Nastaliq model text parh raha hai…' : 'Nastaliq model text parh raha hai…');
+    return window.NastaliqOCR.run(image, function (msg) { setProgress(91, msg); }, { medium: !!medium })
       .then(function (r) {
         if (r && r.text && scriptCounts(r.text).arabic >= 12 && r.conf >= 45) return r;
         return null;
@@ -645,7 +645,21 @@
         return runPass('ara', sImg, 3);
       });
     }).then(function (ara) {
-      return nastP.then(function () { return ensembleScript(n, urd, ara); });
+      return nastP.then(function () {
+        var tessConf = Math.max(urd ? urd.conf : 0, ara ? ara.conf : 0);
+        /* Speed manage: medium model (~31MB, rec ~4x slow) sirf
+           sajawati poster par — jab Tesseract kamzor (<72) aur
+           Nastaliq script mazboot ho. Clean Urdu/Arabic par
+           Tesseract ensemble pehle hi perfect hai, medium
+           download hi nahi hoga; English par to script pass hi nahi. */
+        if (n && n.conf >= 55 && tessConf < 72) {
+          return nastaliqPass(image, true).then(function (med) {
+            if (med && med.text) return ensembleScript(med, urd, ara);
+            return ensembleScript(n, urd, ara);
+          });
+        }
+        return ensembleScript(n, urd, ara);
+      });
     }).catch(function () { return null; });
   }
   function refineResult(data, image) {
