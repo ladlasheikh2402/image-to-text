@@ -1,0 +1,23 @@
+name: temp-rec-medium
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download model and commit it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh release download temp-rec-medium-upload --repo "${{ github.repository }}" --pattern "rec-medium.onnx" --dir nastaliq --clobber
+          ls -lh nastaliq/rec-medium.onnx
+          test "$(stat -c%s nastaliq/rec-medium.onnx)" = "31803032"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nastaliq/rec-medium.onnx
+          git commit -m "Add rec-medium.onnx to nastaliq"
+          git push origin HEAD:main
