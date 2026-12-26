@@ -304,3 +304,29 @@ html[data-theme="dark"] .dd-panel{box-shadow:0 34px 70px -22px rgba(0,0,0,.85),i
 .dd-item.is-active .dd-tile{background:var(--grad,var(--dd-primary));border-color:transparent;color:#fff}
 .dd-side-sub a.is-active{background:var(--grad,linear-gradient(120deg,var(--dd-deep2),var(--dd-primary)));color:#fff}
 .dd-side-sub a.is-active i{color:#fff}
+
+/* FAQ/How QR hisaab 2026-12-27 (Sheikh Sab): rail 4 cells x 70 full-width
+   (btn tall sub ke sath + watch/see-all + note + lifetime), gap barabar,
+   panel 1190x361 maintain, screen centre JS se. Middle How steps 70px,
+   FAQ sawal 2-column grid (QR qa hisaab) rows barabar fill, hover/active
+   aik hi, rang is web ki apni theme, bg solid waisa hi. */
+.dd-rail-row span b{display:block;font-size:13.5px;line-height:1.2;white-space:normal}
+.dd-rail-row span small{display:block;font-size:11.5px;line-height:1.35;font-weight:500;opacity:.72;white-space:normal;margin-top:2px}
+a.dd-rail-note{text-decoration:none;transition:background .18s,border-color .18s}
+a.dd-rail-note:hover{text-decoration:none;border-color:color-mix(in srgb,var(--dd-primary) 50%,transparent)}
+.dd-cols-steps .dd-item{height:70px;align-self:center;box-sizing:border-box}
+.dd-panel .dd-cols-qa{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.dd-cols-qa .dd-q{height:100%;box-sizing:border-box;padding:8px 12px}
+.dd-cols-qa .dd-q .dd-tile{width:34px;height:34px;border-radius:10px;font-size:13px}
+.dd-cols-qa .dd-q .dd-item-txt b{white-space:normal;font-size:13.5px;line-height:1.25}
+.dd-cols-qa .dd-q .dd-long{white-space:normal;font-size:11.5px;line-height:1.35;margin-top:2px}
+@media(max-width:1180px){
+ .dd-cols-qa .dd-q{padding:7px 10px}
+ .dd-cols-qa .dd-q .dd-tile{width:30px;height:30px;font-size:12px}
+ .dd-cols-qa .dd-q .dd-item-txt b{font-size:12.5px}
+ .dd-cols-qa .dd-q .dd-long{font-size:11px}
+}
+
+.topnav .dd-panel a.dd-rail-note{border-radius:11px;padding:10px 12px}
+.dd-rail-note span{min-width:0}
+.dd-rail-note b{white-space:normal}

@@ -10,10 +10,11 @@
   function position(w){
     var p=panel(w), t=trigger(w); if(!p||!t) return;
     var header=document.querySelector(".topbar");
-    var pw=p.offsetWidth, vw=document.documentElement.clientWidth;
+    var vw=document.documentElement.clientWidth;
+    var pw=Math.min(1190,vw-24); p.style.width=pw+"px";
     var tr=t.getBoundingClientRect(), hr=header.getBoundingClientRect();
     var centre=tr.left+tr.width/2;
-    var left=Math.max(12,Math.min(centre-pw/2,vw-pw-12));
+    var left=Math.round((vw-pw)/2); /* screen centre: dono kinaron par barabar margin */
     p.style.left=(left-hr.left)+"px";
     var nok=p.querySelector(".dd-nok");
     if(nok) nok.style.left=(centre-left-10)+"px";
