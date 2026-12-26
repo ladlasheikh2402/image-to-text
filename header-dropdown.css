@@ -330,3 +330,9 @@ a.dd-rail-note:hover{text-decoration:none;border-color:color-mix(in srgb,var(--d
 .topnav .dd-panel a.dd-rail-note{border-radius:11px;padding:10px 12px}
 .dd-rail-note span{min-width:0}
 .dd-rail-note b{white-space:normal}
+
+/* Space fix 2026-12-27 (Sheikh Sab): left rail cells darmiyan fasla QR FAQ
+   hisaab barabar 10px (pehle 5.7px tha), cells 70px waisay hi. Rail height
+   319 = border 2 + padding 3.5+3.5 + 4x70 cells + 3x10 gap, upar/neechay
+   khaali barabar 4.5/4.5, panel 1190x361 maintain, rang/theme/bg waisa hi. */
+.dd-rail{gap:10px;justify-content:flex-start;padding:3.5px 10px}
