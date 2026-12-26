@@ -9,7 +9,7 @@
 .topnav{align-items:center}
 .dd-wrap{position:static}
 .dd-trigger{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;font-size:.92rem;padding:9px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
-.dd-trigger i{font-size:.62rem;transition:transform .25s}
+.dd-trigger i{font-size:18px;line-height:1;transition:transform .25s}
 .dd-trigger:hover{color:var(--dd-primary);background:color-mix(in srgb,var(--dd-primary) 12%,transparent)}
 .dd-trigger[aria-expanded="true"]{background:linear-gradient(135deg,var(--dd-deep2),var(--dd-primary));color:#fff}
 .dd-trigger[aria-expanded="true"] i{transform:rotate(180deg)}
@@ -28,7 +28,7 @@
 .dd-rail-row{display:flex;align-items:center;gap:10px;height:44px;flex:none;padding:0 12px;border-radius:11px;border:0;background:transparent;color:color-mix(in srgb,#fff 82%,transparent);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;text-align:left;width:100%;box-sizing:border-box}
 .dd-rail-row>i:first-child{width:18px;text-align:center;color:var(--dd-accent);font-size:14.5px}
 .dd-rail-row span{flex:1;white-space:nowrap}
-.dd-rail-row .dd-chev{font-size:10px;opacity:.65}
+.dd-rail-row .dd-chev{font-size:14px;opacity:.65}
 .dd-rail-row:hover{background:color-mix(in srgb,#fff 9%,transparent);color:#fff;text-decoration:none}
 .dd-rail-row.is-active{background:linear-gradient(120deg,color-mix(in srgb,var(--dd-primary) 72%,#fff 6%),color-mix(in srgb,var(--dd-primary) 42%,transparent));color:#fff;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 25%,transparent)}
 .dd-rail-row.is-active>i:first-child{color:#fff}
@@ -84,7 +84,7 @@
 .dd-side-row{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 14px;border-radius:999px;border:0;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;text-align:left;width:100%}
 .dd-side-row>i:first-child{width:19px;text-align:center;color:var(--dd-primary)}
 .dd-side-row span{flex:1}
-.dd-side-row .dd-chev{font-size:10px;opacity:.6;transition:transform .25s}
+.dd-side-row .dd-chev{font-size:15px;opacity:.6;transition:transform .25s}
 .dd-side-row[aria-expanded="true"] .dd-chev{transform:rotate(90deg)}
 .dd-side-row:hover{background:color-mix(in srgb,var(--dd-primary) 11%,transparent);text-decoration:none}
 .dd-side-row.is-active{background:linear-gradient(120deg,var(--dd-deep2),var(--dd-primary));color:#fff}
@@ -99,7 +99,7 @@
 .dd-guest img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center 18%;flex:none}
 .dd-guest b{display:block;font-size:14.5px;line-height:18px}
 .dd-guest small{display:block;font-size:12px;opacity:.68}
-.dd-guest>i{margin-left:auto;font-size:11px;opacity:.6}
+.dd-guest>i{margin-left:auto;font-size:16px;opacity:.6}
 .drawer .drawer-install,.drawer .drawer-cta{width:100%;justify-content:center;margin:8px 0 0}
 @media(max-width:860px){
  .topbar-in{gap:8px}
