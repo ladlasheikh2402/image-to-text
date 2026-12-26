@@ -357,3 +357,26 @@ a.dd-rail-note:hover{text-decoration:none;border-color:color-mix(in srgb,var(--d
  .dd-cols-qa .dd-q .dd-item-txt b{font-size:11px;line-height:1.25}
  .dd-cols-qa .dd-q .dd-long{font-size:10px;line-height:1.3}
 }
+
+/* ── Header hover professional setting 2026-12-27 (Sheikh Sab): header ke sab
+   options — dropdown walay + baghair dropdown walay — hover par aik jesa soft
+   bg + underline, dropdown arrow ghoomta hai, open/active par wahi saaf
+   setting (heavy gradient pill nahi). Colouring is web ki apni indigo + lime theme.
+   Layout shift nahi: underline absolute hai, padding/size waisay hi.
+   Brand/CTA/Dark/Install aur dropdown panel bilkul untouched. ── */
+.topnav>a,.topnav .dd-trigger{position:relative;transition:background .2s ease,color .2s ease}
+.topnav>a:hover,.topnav .dd-trigger:hover{color:var(--lime2);background:var(--lime-soft);text-decoration:none}
+.topnav>a::after,.topnav .dd-trigger::after{content:"";position:absolute;bottom:5px;height:2px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s ease;pointer-events:none}
+.topnav>a::after{left:12px;right:12px}
+.topnav .dd-trigger::after{left:13px;right:13px}
+.topnav>a:hover::after,.topnav>a:focus-visible::after,.topnav .dd-trigger:hover::after,.topnav .dd-trigger:focus-visible::after,.topnav .dd-trigger[aria-expanded="true"]::after{transform:scaleX(1)}
+.topnav .dd-trigger[aria-expanded="true"]{background:color-mix(in srgb,var(--lime2) 16%,transparent);color:var(--lime2);box-shadow:none}
+@media(max-width:1180px){.topnav>a::after,.topnav .dd-trigger::after{left:9px;right:9px}}
+@media(prefers-reduced-motion:reduce){.topnav>a,.topnav .dd-trigger,.topnav>a::after,.topnav .dd-trigger::after{transition:none}}
+/* Dropdown arrow baqi webs jitna darmiyana (Sheikh Sab): baqi webs mein SVG
+   arrow 18px box, asal nishan ~9px chaura; yahan FA glyph 18px par ~15.8px
+   chaura banta tha (bara lagta tha), is liye glyph 12px = nishan ~10.5x6px,
+   baqi webs jesa. Rail chevron 14px, pic arrow icon 16px. Layout waisa hi. */
+.topnav .dd-trigger i{font-size:12px}
+.dd-rail-row .dd-chev,.dd-rail-btn .dd-chev{font-size:14px}
+.dd-pic-arrow{font-size:16px}
