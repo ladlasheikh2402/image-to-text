@@ -336,3 +336,24 @@ a.dd-rail-note:hover{text-decoration:none;border-color:color-mix(in srgb,var(--d
    319 = border 2 + padding 3.5+3.5 + 4x70 cells + 3x10 gap, upar/neechay
    khaali barabar 4.5/4.5, panel 1190x361 maintain, rang/theme/bg waisa hi. */
 .dd-rail{gap:10px;justify-content:flex-start;padding:3.5px 10px}
+
+/* QR proportions 2026-12-27 (Sheikh Sab): QR/PDF-Merge measured hisaab —
+   panel 1190x361, kinaron par barabar margin (1366 par 88/88), padding
+   effective 30/20/20 (1px border + 29/19/19), gap 18, rail 340, middle
+   542, pic 232x311, left cells 70 gap 10, middle item 266 (2-column,
+   gap 10). Responsive: panel min(1190px,100vw-24px), rail
+   clamp(280px,28.6vw,340px), pic clamp(178px,18.9vw,232px), height 361.
+   Colouring is web ki apni theme waisi hi, hover/active aik hi, How/FAQ
+   alag hisaab (steps 70, FAQ 2-column) waisa hi, content cut nahi. */
+.dd-panel{padding:29px 19px 19px;gap:18px;grid-template-columns:clamp(280px,28.6vw,340px) minmax(0,1fr) clamp(178px,18.9vw,232px)}
+.dd-rail{padding:0;border:0;background:transparent;gap:10px;justify-content:flex-start}
+.dd-rail-row,.dd-rail-note{flex:none;height:70px;min-height:0;box-sizing:border-box}
+.dd-head p{max-width:380px}
+.dd-cols{gap:10px;margin-top:16px}
+@media(max-width:1180px){
+ /* 1024 par middle ~438, item ~214: FAQ text cut na ho is liye compact */
+ .dd-cols-qa .dd-q{padding:6px 8px;gap:7px}
+ .dd-cols-qa .dd-q .dd-tile{width:26px;height:26px;border-radius:8px;font-size:11px}
+ .dd-cols-qa .dd-q .dd-item-txt b{font-size:11px;line-height:1.25}
+ .dd-cols-qa .dd-q .dd-long{font-size:10px;line-height:1.3}
+}
