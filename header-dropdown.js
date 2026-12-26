@@ -23,6 +23,42 @@
     trigger(w).setAttribute("aria-expanded","false");
     p.classList.remove("dd-open"); p.hidden=true;
     if(openWrap===w) openWrap=null;
+    resetCat(w); /* band honay par pehli category — dobara khulay to wahi se shuru */
+  }
+  function setCell(p,cell){
+    p.querySelectorAll(".dd-item.is-active").forEach(function(it){
+      if(it!==cell) it.classList.remove("is-active");
+    });
+    if(cell) cell.classList.add("is-active");
+  }
+  function selectCat(w,cat){
+    var key=cat.getAttribute("data-dd-cat"), p=panel(w);
+    p.querySelectorAll("[data-dd-cat]").forEach(function(b){
+      var on=b===cat; b.classList.toggle("is-active",on); b.setAttribute("aria-pressed",String(on));
+    });
+    var panes=p.querySelectorAll("[data-dd-pane]"), firstCell=null;
+    if(panes.length){
+      panes.forEach(function(pn){
+        var on=pn.getAttribute("data-dd-pane")===key;
+        pn.hidden=!on;
+        if(on&&!firstCell) firstCell=pn.querySelector(".dd-item");
+      });
+    }else{
+      var cols=p.querySelector(".dd-cols-tools"), shown=0;
+      cols.querySelectorAll(".dd-item").forEach(function(it){
+        var hit=key==="all"||it.getAttribute("data-cat")===key;
+        it.style.display=hit?"":"none"; if(hit){shown++; if(!firstCell) firstCell=it;}
+      });
+      cols.setAttribute("data-count",String(shown));
+      var h=p.querySelector("[data-dd-head]"), ds=p.querySelector("[data-dd-desc]");
+      if(h&&cat.getAttribute("data-head")) h.textContent=cat.getAttribute("data-head");
+      if(ds&&cat.getAttribute("data-desc")) ds.textContent=cat.getAttribute("data-desc");
+    }
+    setCell(p,firstCell);
+  }
+  function resetCat(w){
+    var first=panel(w).querySelector("[data-dd-cat]");
+    if(first) selectCat(w,first);
   }
   function open(w){
     if(openWrap&&openWrap!==w) close(openWrap);
@@ -32,43 +68,35 @@
     openWrap=w;
   }
   wraps.forEach(function(w){
+    resetCat(w); /* shuru mein pehli category + pehli cell active */
     var t=trigger(w);
     t.addEventListener("click",function(e){
       e.stopPropagation();
       if(openWrap===w) close(w); else open(w);
     });
-    w.addEventListener("mouseenter",function(){
-      if(window.innerWidth<=BP||!window.matchMedia("(hover:hover)").matches) return;
+    /* Hover-in khulay, hover-out band — sirf mouse/pen par, touch tap par
+       click wala toggle hi chalay (hover media query par bharosa nahi). */
+    w.addEventListener("pointerenter",function(e){
+      if(window.innerWidth<=BP||e.pointerType==="touch") return;
       clearTimeout(closeTimer); open(w);
     });
-    w.addEventListener("mouseleave",function(){
-      if(window.innerWidth<=BP) return;
-      closeTimer=setTimeout(function(){close(w);},180);
+    w.addEventListener("pointerleave",function(e){
+      if(window.innerWidth<=BP||e.pointerType==="touch") return;
+      closeTimer=setTimeout(function(){close(w);},350);
     });
     panel(w).addEventListener("click",function(e){
       var cat=e.target.closest("[data-dd-cat]");
-      if(cat){
-        var key=cat.getAttribute("data-dd-cat"), p=panel(w);
-        p.querySelectorAll("[data-dd-cat]").forEach(function(b){
-          var on=b===cat; b.classList.toggle("is-active",on); b.setAttribute("aria-pressed",String(on));
-        });
-        var panes=p.querySelectorAll("[data-dd-pane]");
-        if(panes.length){
-          panes.forEach(function(pn){pn.hidden=pn.getAttribute("data-dd-pane")!==key;});
-        }else{
-          var cols=p.querySelector(".dd-cols-tools"), shown=0;
-          cols.querySelectorAll(".dd-item").forEach(function(it){
-            var hit=key==="all"||it.getAttribute("data-cat")===key;
-            it.style.display=hit?"":"none"; if(hit) shown++;
-          });
-          cols.setAttribute("data-count",String(shown));
-          var h=p.querySelector("[data-dd-head]"), d=p.querySelector("[data-dd-desc]");
-          if(h&&cat.getAttribute("data-head")) h.textContent=cat.getAttribute("data-head");
-          if(d&&cat.getAttribute("data-desc")) d.textContent=cat.getAttribute("data-desc");
-        }
-        return; /* panel stays open on rail click */
-      }
+      if(cat){ selectCat(w,cat); return; /* panel stays open on rail click */ }
+      var cell=e.target.closest(".dd-item");
+      if(cell) setCell(panel(w),cell);
       if(e.target.closest("a")) close(w);
+    });
+    /* Middle cells: hover par active setting, aik waqt mein sirf aik —
+       nayi cell active ho to pichli ka active khud hat jata hai. */
+    panel(w).addEventListener("pointerover",function(e){
+      if(e.pointerType==="touch") return;
+      var cell=e.target.closest(".dd-item");
+      if(cell&&!cell.classList.contains("is-active")) setCell(panel(w),cell);
     });
   });
   document.addEventListener("click",function(e){
@@ -125,6 +153,15 @@
       });
     });
   }
+  var sideRows=document.querySelector(".dd-side-rows");
+  if(sideRows) sideRows.addEventListener("click",function(e){
+    var row=e.target.closest(".dd-side-row,.dd-side-sub a");
+    if(!row||row.hasAttribute("data-side-dark")) return;
+    sideRows.querySelectorAll(".is-active").forEach(function(el){
+      if(el!==row) el.classList.remove("is-active");
+    });
+    row.classList.add("is-active");
+  });
   var sideDark=document.querySelector("[data-side-dark]");
   if(sideDark) sideDark.addEventListener("click",function(){
     var t=document.getElementById("themeBtn"); if(t) t.click();

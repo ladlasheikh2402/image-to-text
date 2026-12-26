@@ -295,3 +295,12 @@ html[data-theme="dark"] .dd-panel{box-shadow:0 34px 70px -22px rgba(0,0,0,.85),i
  .topnav .dd-panel .dd-rail-row{padding:0 10px}
  .dd-rail-row>i:first-child{width:32px;height:32px;font-size:13.5px}
 }
+
+/* ── Hover/active fix 2026-12-27: middle cell active setting (aik waqt mein
+   sirf aik), sidebar sub-link active, trigger-panel hover bridge taake
+   hover-in par khula panel fasla paar kartay band na ho. Design waisa hi. ── */
+.dd-panel::before{content:"";position:absolute;top:-12px;left:0;right:0;height:12px}
+.dd-item.is-active{background:color-mix(in srgb,var(--dd-primary) 13%,transparent);border-color:color-mix(in srgb,var(--dd-primary) 55%,transparent)}
+.dd-item.is-active .dd-tile{background:var(--grad,var(--dd-primary));border-color:transparent;color:#fff}
+.dd-side-sub a.is-active{background:var(--grad,linear-gradient(120deg,var(--dd-deep2),var(--dd-primary)));color:#fff}
+.dd-side-sub a.is-active i{color:#fff}
