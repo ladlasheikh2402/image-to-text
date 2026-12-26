@@ -1,0 +1,297 @@
+/* Header mega-menu dropdown + sidebar — senior redesign 2026-12-26 (PREVIEW only).
+   Reference: Mega Menu Navigation (panel 621x263, ratio 2.36): rail pills left,
+   heading + desc + 3 item rows middle, pic overlay lower-third + arrow bottom-right,
+   dark glass, inner frame. Shared spec: height 361, padding 20, radius 20,
+   rail 196 / item column 216 / pic 232, gaps 18, Features 2x3, More Tools 3x3.
+   Colour = tool primary deep-tint glass only. Header slice only. */
+:root{--dd-primary:#4F46E5;--dd-deep:#1B1845;--dd-deep2:#2A2570;--dd-accent:#A5B4FC;--dd-panel:var(--dd-deep);--dd-hair:color-mix(in srgb,var(--dd-accent) 34%,transparent)}
+.topbar{z-index:300}
+.topnav{align-items:center}
+.dd-wrap{position:static}
+.dd-trigger{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;font-size:.92rem;padding:9px 13px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.dd-trigger i{font-size:.62rem;transition:transform .25s}
+.dd-trigger:hover{color:var(--dd-primary);background:color-mix(in srgb,var(--dd-primary) 12%,transparent)}
+.dd-trigger[aria-expanded="true"]{background:linear-gradient(135deg,var(--dd-deep2),var(--dd-primary));color:#fff}
+.dd-trigger[aria-expanded="true"] i{transform:rotate(180deg)}
+/* Panel: 361 tall both menus. Widths exact at full size
+   (Features 956 / More 1190 incl. 1px borders = 20+196+18+450|684+18+232+20),
+   fr columns shrink proportionally/equal ratio below that, JS clamps margins >= 12. */
+.dd-panel{position:absolute;top:calc(100% + 10px);left:0;height:361px;padding:20px;display:grid;gap:18px;background:var(--dd-panel);border:1px solid var(--dd-hair);border-radius:20px;box-shadow:0 34px 70px -22px rgba(0,0,0,.55),inset 0 1px 0 color-mix(in srgb,#fff 14%,transparent);color:#fff;z-index:320;opacity:0;transform:translateY(8px);transition:opacity .22s ease,transform .22s ease;box-sizing:border-box}
+.dd-panel.dd-open{opacity:1;transform:none}
+.dd-panel-3{grid-template-columns:230fr 640fr 280fr;width:min(1190px,calc(100vw - 24px))}
+.dd-panel-4{grid-template-columns:230fr 640fr 280fr;width:min(1190px,calc(100vw - 24px))}
+.dd-panel::after{content:"";position:absolute;inset:8px;border:1px solid color-mix(in srgb,#fff 10%,transparent);border-radius:14px;pointer-events:none}
+/* Nok: same bg as panel, clipped triangle, JS centres it on the trigger (diff 0). */
+.dd-nok{position:absolute;top:-10px;left:0;width:18px;height:11px;background:var(--dd-panel);clip-path:polygon(50% 0,100% 100%,0 100%);z-index:2}
+/* Rail: inset sub-panel like the reference; ONLY this dropdown's own categories. */
+.dd-rail{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;min-width:0;padding:10px;border-radius:14px;background:color-mix(in srgb,#fff 5%,transparent);border:1px solid color-mix(in srgb,#fff 9%,transparent);box-sizing:border-box}
+.dd-rail-row{display:flex;align-items:center;gap:10px;height:44px;flex:none;padding:0 12px;border-radius:11px;border:0;background:transparent;color:color-mix(in srgb,#fff 82%,transparent);font:inherit;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;text-align:left;width:100%;box-sizing:border-box}
+.dd-rail-row>i:first-child{width:18px;text-align:center;color:var(--dd-accent);font-size:14.5px}
+.dd-rail-row span{flex:1;white-space:nowrap}
+.dd-rail-row .dd-chev{font-size:10px;opacity:.65}
+.dd-rail-row:hover{background:color-mix(in srgb,#fff 9%,transparent);color:#fff;text-decoration:none}
+.dd-rail-row.is-active{background:linear-gradient(120deg,color-mix(in srgb,var(--dd-primary) 72%,#fff 6%),color-mix(in srgb,var(--dd-primary) 42%,transparent));color:#fff;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 25%,transparent)}
+.dd-rail-row.is-active>i:first-child{color:#fff}
+/* Middle: heading 19 + desc 12.5 (fixed 60px head, desc wraps 2 lines in both
+   menus so rhythm matches), then 3 rows of 54 spread to the bottom edge. */
+.dd-main{display:flex;flex-direction:column;min-width:0}
+.dd-head{flex:none}
+.dd-head h3{font-size:19px;line-height:23px;font-weight:800;color:#fff;margin:0;font-family:inherit}
+.dd-head p{font-size:12.5px;line-height:17px;color:color-mix(in srgb,#fff 70%,transparent);margin:2px 0 0;max-width:300px}
+.dd-cols{flex:1;display:grid;gap:12px;grid-auto-rows:1fr;align-content:stretch;margin-top:14px;min-height:0}
+.dd-panel-3 .dd-cols{grid-template-columns:repeat(2,216fr)}
+.dd-panel-4 .dd-cols{grid-template-columns:repeat(3,216fr)}
+.dd-item{display:flex;align-items:center;gap:10px;min-height:54px;padding:0 6px;border-radius:13px;color:#fff;text-decoration:none;min-width:0;box-sizing:border-box}
+.dd-item:hover{background:color-mix(in srgb,#fff 9%,transparent);text-decoration:none}
+.dd-item:hover .dd-tile{background:color-mix(in srgb,var(--dd-primary) 52%,transparent)}
+.dd-tile{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--dd-primary) 34%,transparent);border:1px solid color-mix(in srgb,var(--dd-accent) 38%,transparent);color:#fff;font-size:15px;transition:background .18s;box-sizing:border-box}
+.dd-item-txt{min-width:0}
+.dd-item-txt b{display:block;font-size:14px;line-height:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-item-txt small{display:block;font-size:11.5px;line-height:15px;color:color-mix(in srgb,#fff 66%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+/* Pic: CV Maker Sheikh Ali photo, r14, overlay lower-third, arrow bottom-right. */
+.dd-pic{position:relative;display:block;border-radius:14px;overflow:hidden;text-decoration:none;color:#fff;min-height:0}
+.dd-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 12%}
+.dd-pic-shade{position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,color-mix(in srgb,var(--dd-deep) 72%,transparent) 74%,color-mix(in srgb,var(--dd-deep) 92%,transparent) 100%)}
+.dd-pic-txt{position:absolute;left:16px;right:58px;bottom:16px}
+.dd-pic-txt b{display:block;font-size:19px;line-height:23px;font-weight:800;white-space:nowrap}
+.dd-pic-txt small{display:block;margin-top:4px;font-size:12.5px;line-height:17px;color:color-mix(in srgb,#fff 84%,transparent)}
+.dd-pic-arrow{position:absolute;right:14px;bottom:14px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--dd-primary);color:#fff;font-size:13.5px;transition:transform .2s}
+.dd-pic:hover .dd-pic-arrow{transform:translateX(2px)}
+.topnav .dd-panel a{color:#fff;padding:0;border-radius:0}
+.topnav .dd-panel .dd-item{padding:0 6px;border-radius:13px}
+.topnav .dd-panel .dd-rail-row{padding:0 12px;border-radius:11px;color:color-mix(in srgb,#fff 82%,transparent)}
+.topnav .dd-panel .dd-rail-row.is-active{color:#fff}
+.topnav .dd-panel .dd-pic{border-radius:14px}
+.dd-pic img{border-radius:0;max-width:none}
+/* 1024: More Tools columns have shrunk — smaller tile/type so nothing is cut. */
+@media(max-width:1180px){
+ .topbar-in{gap:10px}
+ .topnav a,.dd-trigger{padding:8px 9px;font-size:.88rem}
+ .top-actions{gap:6px}
+ .top-actions .theme-btn{padding:8px 11px}
+ .top-actions .cta-btn{padding:9px 13px;white-space:nowrap}
+ .dd-panel-4 .dd-item{gap:8px;padding:0 4px}
+ .dd-panel-4 .dd-tile{width:34px;height:34px;font-size:13px}
+ .dd-panel-4 .dd-item-txt b{font-size:12px}
+ .dd-panel-4 .dd-item-txt small{font-size:11px}
+ .topnav .dd-panel-4 .dd-item{padding:0 4px}
+}
+/* ── Sidebar (below breakpoint) + mobile header ── */
+.dd-side-search{display:flex;align-items:center;gap:9px;margin:4px 0 12px;padding:0 14px;height:44px;border-radius:999px;background:color-mix(in srgb,var(--dd-primary) 10%,transparent);border:1px solid color-mix(in srgb,var(--dd-primary) 28%,transparent)}
+.dd-side-search i{color:var(--dd-primary);font-size:14px}
+.dd-side-search input{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-size:14.5px;outline:none}
+.dd-side-rows{display:flex;flex-direction:column;gap:4px;overflow-y:auto;min-height:0}
+.dd-side-row{display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 14px;border-radius:999px;border:0;background:transparent;color:inherit;font:inherit;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;text-align:left;width:100%}
+.dd-side-row>i:first-child{width:19px;text-align:center;color:var(--dd-primary)}
+.dd-side-row span{flex:1}
+.dd-side-row .dd-chev{font-size:10px;opacity:.6;transition:transform .25s}
+.dd-side-row[aria-expanded="true"] .dd-chev{transform:rotate(90deg)}
+.dd-side-row:hover{background:color-mix(in srgb,var(--dd-primary) 11%,transparent);text-decoration:none}
+.dd-side-row.is-active{background:linear-gradient(120deg,var(--dd-deep2),var(--dd-primary));color:#fff}
+.dd-side-row.is-active>i:first-child{color:#fff}
+.dd-side-sub{display:none;flex-direction:column;gap:2px;margin:2px 0 6px 18px;padding-left:12px;border-left:1px solid color-mix(in srgb,var(--dd-primary) 30%,transparent)}
+.dd-side-sub.dd-open{display:flex}
+.dd-side-sub a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;color:inherit;text-decoration:none;font-size:14px;font-weight:600}
+.dd-side-sub a i{width:17px;text-align:center;color:var(--dd-primary);font-size:13px}
+.dd-side-sub a:hover{background:color-mix(in srgb,var(--dd-primary) 11%,transparent);text-decoration:none}
+.dd-side-foot{margin-top:auto;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--dd-primary) 22%,transparent)}
+.dd-guest{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:16px}
+.dd-guest img{width:40px;height:40px;border-radius:50%;object-fit:cover;object-position:center 18%;flex:none}
+.dd-guest b{display:block;font-size:14.5px;line-height:18px}
+.dd-guest small{display:block;font-size:12px;opacity:.68}
+.dd-guest>i{margin-left:auto;font-size:11px;opacity:.6}
+.drawer .drawer-install,.drawer .drawer-cta{width:100%;justify-content:center;margin:8px 0 0}
+@media(max-width:860px){
+ .topbar-in{gap:8px}
+ .menu-btn{display:inline-flex!important;order:-1;flex:none;padding:8px 11px}
+ .topbar .brand{min-width:0;flex:1}
+ .topbar .brand-mark{display:none!important}
+ .topbar .brand-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .topbar .brand-txt em{display:block!important;font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dd-primary);font-style:normal;font-weight:700}
+ .top-actions{flex:none;gap:6px}.top-actions #themeBtn{order:-1}
+ .top-actions .cta-btn{display:none!important}
+ #themeTxt{display:none}
+ .top-actions .theme-btn{padding:8px 11px}
+ .install-txt{white-space:nowrap;display:inline!important}
+ .drawer-overlay{z-index:340}.drawer{z-index:350;left:0;right:auto;transform:translateX(-105%);width:min(330px,88vw)}
+ .drawer.open{transform:translateX(0)}
+}
+@media(max-width:380px){
+ .topbar .brand-txt{font-size:.92rem}
+ .install-txt{font-size:.8rem}
+ .top-actions .theme-btn{padding:7px 9px}
+ .menu-btn{padding:7px 9px!important}
+}
+@media(max-width:340px){
+ .topbar .brand-txt{font-size:.82rem}
+ .topbar .brand-txt em{font-size:.54rem;letter-spacing:.05em}
+ .install-txt{font-size:.74rem}
+}
+@media(prefers-reduced-motion:reduce){.dd-panel,.dd-trigger i,.dd-pic-arrow,.dd-tile{transition:none}}
+/* Keyboard focus saaf nazar aye */
+.dd-trigger:focus-visible,.dd-rail-row:focus-visible,.dd-item:focus-visible,.dd-pic:focus-visible,.dd-side-row:focus-visible{outline:2px solid var(--dd-primary);outline-offset:2px}
+
+/* ── Rail categories fix 2026-12-26: own categories only, middle no chevron,
+   even compact spacing (head -> 14 -> items, 12 gaps, rows fill evenly). ── */
+.dd-rail-note{margin-top:auto;display:flex;gap:10px;align-items:center;padding:12px;border-radius:11px;background:color-mix(in srgb,#fff 6%,transparent);border:1px solid color-mix(in srgb,#fff 9%,transparent)}
+.dd-rail-note>i{color:var(--dd-accent);font-size:15px;width:18px;text-align:center;flex:none}
+.dd-rail-note b{display:block;font-size:13px;line-height:16px;color:#fff}
+.dd-rail-note small{display:block;font-size:11.5px;line-height:15px;color:color-mix(in srgb,#fff 68%,transparent);margin-top:1px}
+.dd-pane{display:flex;flex-direction:column;flex:1;min-height:0}
+.dd-pane[hidden]{display:none!important}
+.dd-cols-cards{grid-template-columns:repeat(2,216fr)}
+.dd-cols-steps{grid-template-columns:1fr}
+.dd-cols-qa{grid-template-columns:repeat(2,216fr)}
+.dd-item .dd-long{display:none}
+.dd-card,.dd-cols-tools:not([data-count="9"]) .dd-item{flex-direction:column;align-items:flex-start;padding:16px;background:color-mix(in srgb,#fff 6%,transparent);border:1px solid color-mix(in srgb,#fff 10%,transparent)}
+.dd-card:hover,.dd-cols-tools:not([data-count="9"]) .dd-item:hover{background:color-mix(in srgb,#fff 10%,transparent);border-color:color-mix(in srgb,var(--dd-accent) 42%,transparent)}
+.dd-card .dd-tile,.dd-cols-tools:not([data-count="9"]) .dd-tile{width:42px;height:42px;border-radius:12px;font-size:16px}
+.dd-card .dd-item-txt,.dd-cols-tools:not([data-count="9"]) .dd-item-txt{margin-top:12px}
+.dd-card .dd-item-txt b,.dd-cols-tools:not([data-count="9"]) .dd-item-txt b{font-size:15px;line-height:19px;white-space:normal}
+.dd-card .dd-long,.dd-cols-tools:not([data-count="9"]) .dd-long{display:block;white-space:normal;font-size:12.5px;line-height:18px;margin-top:5px;color:color-mix(in srgb,#fff 72%,transparent)}
+.dd-cols-tools:not([data-count="9"]) .dd-short{display:none}
+.dd-card-go{display:none;margin-top:auto;padding-top:10px;font-size:12px;font-weight:700;color:var(--dd-accent)}
+.dd-card .dd-card-go,.dd-cols-tools:not([data-count="9"]) .dd-card-go{display:block}
+.dd-cols-tools[data-count="2"],.dd-cols-tools[data-count="4"]{grid-template-columns:repeat(2,1fr)}
+.dd-cols-tools[data-count="3"]{grid-template-columns:repeat(3,1fr)}
+.dd-step,.dd-q{padding:8px 12px;background:color-mix(in srgb,#fff 5%,transparent);border:1px solid color-mix(in srgb,#fff 8%,transparent)}
+.dd-step .dd-num{font-weight:800;font-size:15px}
+.dd-step .dd-item-txt b,.dd-q .dd-item-txt b{white-space:normal;font-size:13.5px;line-height:17px}
+.dd-step .dd-long,.dd-q .dd-long{display:block;white-space:normal;font-size:12px;line-height:16px;margin-top:2px}
+.dd-q .dd-tile{width:34px;height:34px;border-radius:10px;font-size:13px}
+.topnav .dd-panel .dd-card,.topnav .dd-panel .dd-step,.topnav .dd-panel .dd-q{padding:16px}
+.topnav .dd-panel .dd-step,.topnav .dd-panel .dd-q{padding:8px 12px}
+.topnav .dd-panel .dd-cols-tools:not([data-count="9"]) .dd-item{padding:16px}
+.dd-side-label{margin:10px 10px 3px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--dd-primary)}
+.dd-side-label:first-child{margin-top:2px}
+@media(max-width:1180px){
+ .dd-card,.topnav .dd-panel .dd-card,.dd-cols-tools:not([data-count="9"]) .dd-item,.topnav .dd-panel .dd-cols-tools:not([data-count="9"]) .dd-item{padding:13px}
+ .dd-card .dd-long,.dd-cols-tools:not([data-count="9"]) .dd-long{font-size:11.5px;line-height:16px}
+ .dd-card .dd-item-txt b,.dd-cols-tools:not([data-count="9"]) .dd-item-txt b{font-size:13.5px;line-height:17px}
+ .dd-q .dd-item-txt b{font-size:12.5px}
+}
+
+/* Panel height lock: content kabhi panel se bahir nahi, head 2-line desc fixed */
+.dd-panel{grid-template-rows:minmax(0,1fr)}
+.dd-main,.dd-rail,.dd-pic{min-height:0}
+.dd-head{height:59px}
+.dd-card,.topnav .dd-panel .dd-card{padding:14px}
+.dd-card .dd-tile{width:40px;height:40px}
+.dd-card .dd-long{line-height:17px}
+.dd-panel .dd-cols-steps{grid-template-columns:1fr}
+.dd-panel .dd-cols-qa{grid-template-columns:1fr}
+.dd-q,.topnav .dd-panel .dd-q{padding:4px 12px;min-height:0}
+.dd-q .dd-tile{width:30px;height:30px;border-radius:9px;font-size:12px}
+.dd-q .dd-item-txt{display:flex;align-items:baseline;gap:8px;min-width:0}
+.dd-q .dd-item-txt b{white-space:nowrap;font-size:13.5px;line-height:17px}
+.dd-q .dd-long{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11.5px;line-height:15px;margin-top:0}
+.dd-step .dd-long{font-size:12px}
+@media(max-width:1180px){.dd-card,.topnav .dd-panel .dd-card{padding:13px}}
+
+/* Card/QA fit: 4-item filter horizontal, QA rows compact, no truncation of questions */
+.dd-cols-tools[data-count="4"] .dd-item{flex-direction:row;align-items:center;gap:14px}
+.dd-cols-tools[data-count="4"] .dd-item-txt{margin-top:0}
+.dd-cols-tools[data-count="4"] .dd-card-go{display:none}
+.dd-card-go{padding-top:6px}
+.dd-panel .dd-cols-qa{gap:6px}
+.dd-q .dd-item-txt{display:block}
+.dd-q .dd-item-txt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-q .dd-long{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.dd-cols-qa:has(.dd-q:nth-child(6)) .dd-q{padding:2px 12px}
+.dd-cols-qa:has(.dd-q:nth-child(6)) .dd-tile{width:26px;height:26px;border-radius:8px;font-size:11px}
+.dd-cols-qa:has(.dd-q:nth-child(6)) .dd-long{display:none}
+
+.dd-rail-row{gap:8px;padding:0 10px;font-size:13.5px}
+.topnav .dd-panel .dd-rail-row{padding:0 10px}
+.dd-card .dd-tile{width:42px;height:42px}
+.dd-card .dd-long{font-size:13px;line-height:18.5px}
+
+/* ── Colouring 2026-12-26 (Sheikh Sab): structure reference jesa, colouring
+   is web ki apni indigo + lime, light lavender paper theme/styling ke hisaab se —
+   web light lavender/indigo hai, purana dark indigo panel mismatch tha.
+   Sirf rang badlay, structure/width/rail/fasla bilkul waisa hi. Web ke
+   theme vars use kiye hain taake light mein lavender paper panel aur dark
+   (true black) mein dark panel khud match ho. Bg solid, ghost nahi. ── */
+:root{--dd-primary:#4F46E5;--dd-deep:#1E1B4B;--dd-deep2:#312E81;--dd-accent:#818CF8;--dd-panel:#FFFFFF;--dd-hair:var(--line)}
+html[data-theme="dark"]{--dd-primary:#818CF8;--dd-panel:#121024;--dd-hair:var(--line)}
+.dd-trigger:hover{color:var(--lime2);background:var(--lime-soft)}
+.dd-trigger[aria-expanded="true"]{background:var(--grad);color:#fff;box-shadow:0 8px 20px -8px rgba(79,70,229,.65)}
+.dd-panel{background:linear-gradient(160deg,var(--card),var(--paper) 58%,var(--paper2));border:1px solid var(--line2);box-shadow:0 30px 60px -22px rgba(79,70,229,.34),0 18px 40px -18px rgba(49,46,129,.25);color:var(--ink)}
+html[data-theme="dark"] .dd-panel{box-shadow:0 34px 70px -22px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.05)}
+.dd-panel::after{border-color:color-mix(in srgb,var(--indigo) 20%,transparent)}
+.dd-rail{background:color-mix(in srgb,var(--paper2) 65%,var(--card));border:1px solid var(--line)}
+.dd-rail-row{color:var(--muted)}
+.dd-rail-row>i:first-child{color:var(--lime2)}
+.dd-rail-row:hover{background:var(--lime-soft);color:var(--ink)}
+.dd-rail-row.is-active{background:var(--grad);color:#fff;box-shadow:0 10px 22px -10px rgba(79,70,229,.75)}
+.dd-rail-row.is-active>i:first-child{color:#fff}
+.dd-rail-note{background:var(--card);border:1px solid var(--line)}
+.dd-rail-note>i{color:var(--lime2)}
+.dd-rail-note b{color:var(--ink)}
+.dd-rail-note small{color:var(--muted)}
+.dd-head h3{color:var(--ink)}
+.dd-head p{color:var(--muted)}
+.dd-item{color:var(--ink)}
+.dd-item:hover{background:var(--lime-soft)}
+.dd-tile{background:var(--lime-soft);border:1px solid color-mix(in srgb,var(--indigo) 32%,transparent);color:var(--lime2)}
+.dd-item:hover .dd-tile{background:var(--grad);border-color:transparent;color:#fff}
+.dd-item-txt small,.dd-card .dd-long,.dd-cols-tools:not([data-count="9"]) .dd-long,.dd-step .dd-long,.dd-q .dd-long{color:var(--muted)}
+.dd-card,.dd-cols-tools:not([data-count="9"]) .dd-item{background:var(--card);border:1px solid var(--line)}
+.dd-card:hover,.dd-cols-tools:not([data-count="9"]) .dd-item:hover{background:var(--lime-soft);border-color:color-mix(in srgb,var(--indigo) 45%,transparent)}
+.dd-card-go{color:var(--lime2)}
+.dd-step,.dd-q{background:var(--card);border:1px solid var(--line)}
+.dd-step .dd-num{color:var(--lime2)}
+.dd-pic{color:#fff}
+.dd-pic-shade{background:linear-gradient(180deg,transparent 42%,rgba(30,27,75,.5) 74%,rgba(30,27,75,.94) 100%)}
+.dd-pic-txt small{color:rgba(255,255,255,.88)}
+.dd-pic-arrow{background:var(--grad);color:#fff;box-shadow:0 10px 22px -8px rgba(79,70,229,.8)}
+.topnav .dd-panel a{color:var(--ink)}
+.topnav .dd-panel .dd-rail-row{color:var(--muted)}
+.topnav .dd-panel .dd-rail-row:hover{color:var(--ink)}
+.topnav .dd-panel .dd-rail-row.is-active{color:#fff}
+.topnav .dd-panel .dd-pic{color:#fff}
+.dd-side-search{background:var(--indigo-soft);border-color:color-mix(in srgb,var(--indigo) 32%,transparent)}
+.dd-side-search i,.dd-side-row>i:first-child,.dd-side-sub a i{color:var(--lime2)}
+.dd-side-row:hover,.dd-side-sub a:hover{background:var(--lime-soft)}
+.dd-side-row.is-active{background:var(--grad);color:#fff}
+.dd-side-sub{border-left-color:color-mix(in srgb,var(--indigo) 35%,transparent)}
+.dd-side-foot{border-top-color:var(--line)}
+.dd-side-label{color:var(--lime2)}
+
+/* Prof cells 2026-12-26 (Sheikh Sab final): panel 1190x361 / 1024 par
+   1000x361 maintain, kinaron par 12px margin. Left cells darmiyan walay
+   cards se kam, oonchay khaali nahi (max 56), fasla barabar distribute,
+   categories zyada hon to cells flex se barabar shrink ho kar panel ke
+   andar fit, text cut nahi, bahir kuch nahi. Middle card ke andar bhi
+   tile/text/link barabar faslay se, khaali hissa aik jagah jama nahi. */
+.dd-rail{gap:10px;justify-content:space-between}
+.dd-rail-row{flex:1 1 0;min-height:0;height:auto;max-height:56px}
+.dd-rail-row span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.dd-head{height:auto;min-height:59px}
+.dd-rail-note{margin-top:0;flex:none;height:auto;min-height:57px;box-sizing:border-box;padding:10px 12px}
+.dd-card{justify-content:space-between}
+.dd-card .dd-item-txt{margin-top:0}
+.dd-card-go{margin-top:0;padding-top:0}
+@media(max-width:1180px){.dd-rail-row{font-size:12.5px;gap:6px;padding:0 8px}.topnav .dd-panel .dd-rail-row{padding:0 8px}.dd-rail-row>i:first-child{width:16px}}
+.dd-rail-row span{white-space:normal;line-height:1.25}
+
+/* Cell70 layout 2026-12-26 (Sheikh Sab): left cells Compressor jese 70px,
+   panel 1190x361 (1024 par 1000x361) maintain. Rail content 297 =
+   3 cells x 70 + note 70 + fasla barabar (space-between, ~5.7px), bahir
+   kuch nahi. Icon tile middle cards jesa, text wrap (cut nahi), rang is
+   web ki apni theme, bg solid waisa hi. */
+.dd-rail{gap:5px;justify-content:space-between}
+.dd-rail-row{flex:none;height:70px;max-height:none;padding:0 12px;gap:10px;border-radius:12px;background:color-mix(in srgb,var(--dd-primary) 6%,transparent);border:1px solid color-mix(in srgb,var(--dd-primary) 18%,transparent)}
+.topnav .dd-panel .dd-rail-row{padding:0 12px}
+.dd-rail-row>i:first-child{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--dd-primary) 13%,transparent);border:1px solid color-mix(in srgb,var(--dd-primary) 28%,transparent);color:var(--dd-primary);font-size:15px;box-sizing:border-box}
+.dd-rail-row span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+.dd-rail-row:hover{border-color:color-mix(in srgb,var(--dd-primary) 45%,transparent)}
+.dd-rail-row.is-active{border-color:transparent}
+.dd-rail-row.is-active>i:first-child{background:rgba(255,255,255,.22);border-color:transparent;color:#fff}
+.dd-rail-note{height:70px;min-height:0;box-sizing:border-box;padding:10px 12px;border-radius:12px}
+.dd-rail-note small{overflow-wrap:normal;word-break:normal}
+@media(max-width:1180px){
+ .dd-rail-row{padding:0 10px;gap:8px;font-size:13px}
+ .topnav .dd-panel .dd-rail-row{padding:0 10px}
+ .dd-rail-row>i:first-child{width:32px;height:32px;font-size:13.5px}
+}

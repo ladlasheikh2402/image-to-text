@@ -41,6 +41,8 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="header-dropdown.css">
+<script src="header-dropdown.js" defer></script>
 <script>
 /* Theme before first paint: saved choice wins, otherwise light. */
 try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}
@@ -54,21 +56,40 @@ try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.
 <!-- ══════ TOP NAV ══════ -->
 <header class="topbar">
   <div class="wrap topbar-in">
+      <button class="theme-btn menu-btn" id="ittMenuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="ittDrawer"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
     <a class="brand" href="#top" aria-label="Sheikh Ali Image to Text — home">
       <span class="brand-mark"><img src="icons/icon-192.png" alt="" width="34" height="34" onerror="this.remove()"><b>IT</b></span>
       <span class="brand-txt">Sheikh <span class="brand-grad">Ali</span> <em>Image to Text</em></span>
     </a>
     <nav class="topnav" aria-label="Main navigation">
-      <a href="#tool">Scanner</a>
-      <a href="#how">How it works</a>
-      <a href="#features">Features</a>
-      <a href="#faq">FAQ</a>
-    </nav>
+<a href="#tool">Scanner</a>
+<a href="#how">How it works</a>
+<span class="dd-wrap" data-dd="dd-features">
+<button class="dd-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="ddPanel-features">Features <i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
+<div class="dd-panel dd-panel-3" id="ddPanel-features" role="menu" aria-label="Features" hidden>
+<span class="dd-nok" aria-hidden="true"></span>
+<div class="dd-rail"><button class="dd-rail-row is-active" type="button" data-dd-cat="detect" aria-pressed="true" ><i class="fa-solid fa-language" aria-hidden="true"></i><span>Detect &amp; scan</span><i class="fa-solid fa-chevron-right dd-chev" aria-hidden="true"></i></button>
+<button class="dd-rail-row" type="button" data-dd-cat="edit" aria-pressed="false" ><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><span>Edit &amp; save</span><i class="fa-solid fa-chevron-right dd-chev" aria-hidden="true"></i></button>
+<button class="dd-rail-row" type="button" data-dd-cat="private" aria-pressed="false" ><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Private &amp; free</span><i class="fa-solid fa-chevron-right dd-chev" aria-hidden="true"></i></button><div class="dd-rail-note"><i class="fa-solid fa-star" aria-hidden="true"></i><span><b>6 features</b><small>Free for lifetime, no sign&#8209;up</small></span></div></div><div class="dd-main"><div class="dd-pane" data-dd-pane="detect"><div class="dd-head"><h3>Detect &amp; scan</h3><p>Language khud pehchani jati hai — pic lagao, text nikalo.</p></div><div class="dd-cols dd-cols-cards"><a class="dd-item dd-card" href="#tool"><span class="dd-tile"><i class="fa-solid fa-language" aria-hidden="true"></i></span><span class="dd-item-txt"><b>Auto language detect</b><small class="dd-long">English, Urdu, Arabic aur Hindi khud pehchani jati hai, right-to-left sahi sambhalta hai. Language select nahi karni.</small></span><span class="dd-card-go">Open scanner</span></a>
+<a class="dd-item dd-card" href="#tool"><span class="dd-tile"><i class="fa-solid fa-paste" aria-hidden="true"></i></span><span class="dd-item-txt"><b>Paste screenshots</b><small class="dd-long">Copy any screenshot and press Ctrl+V. No saving files, no hunting in folders — it lands on the desk ready to scan.</small></span><span class="dd-card-go">Open scanner</span></a>
+</div></div>
+<div class="dd-pane" data-dd-pane="edit" hidden><div class="dd-head"><h3>Edit &amp; save</h3><p>Fix the text on the paper, then copy it or save a clean file.</p></div><div class="dd-cols dd-cols-cards"><a class="dd-item dd-card" href="#tool"><span class="dd-tile"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></span><span class="dd-item-txt"><b>Edit before you copy</b><small class="dd-long">The result sits on lined paper you can type in. Fix a word, then copy the clean version in one tap.</small></span><span class="dd-card-go">Open scanner</span></a>
+<a class="dd-item dd-card" href="#features"><span class="dd-tile"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i></span><span class="dd-item-txt"><b>Save as .txt</b><small class="dd-long">Download the extracted text as a plain text file that opens everywhere. Word and character count update live.</small></span><span class="dd-card-go">See feature</span></a>
+</div></div>
+<div class="dd-pane" data-dd-pane="private" hidden><div class="dd-head"><h3>Private &amp; free</h3><p>On-device reading, lifetime free — no sign-up wall, no daily cap.</p></div><div class="dd-cols dd-cols-cards"><a class="dd-item dd-card" href="#features"><span class="dd-tile"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span><span class="dd-item-txt"><b>Private by design</b><small class="dd-long">The reading engine runs in your browser. Your image never leaves your phone or computer.</small></span><span class="dd-card-go">See feature</span></a>
+<a class="dd-item dd-card" href="#features"><span class="dd-tile"><i class="fa-solid fa-infinity" aria-hidden="true"></i></span><span class="dd-item-txt"><b>Free for lifetime</b><small class="dd-long">No daily cap, no watermark, no sign-up wall. Install it as an app and it keeps working.</small></span><span class="dd-card-go">See feature</span></a>
+</div></div>
+</div><a class="dd-pic" href="#tool"><img src="dropdown-photo.jpg" alt="Sheikh Ali" width="232" height="312" loading="lazy"><span class="dd-pic-shade" aria-hidden="true"></span><span class="dd-pic-txt"><b>Scan Desk</b><small>Text from images — free, private, lifetime.</small></span><span class="dd-pic-arrow"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span></a>
+</div>
+</span>
+
+
+<a href="#faq">FAQ</a>
+</nav>
     <div class="top-actions">
       <button class="theme-btn install-btn" id="ittInstallBtn" type="button" aria-label="Install Image to Text app" hidden><i class="fa-solid fa-download" aria-hidden="true"></i><span class="install-txt">Install app</span></button>
       <button class="theme-btn" id="themeBtn" type="button" aria-label="Switch dark / light mode"><i id="themeIco" class="fa-solid fa-moon" aria-hidden="true"></i><span id="themeTxt">Dark</span></button>
       <a class="cta-btn" href="#tool">Scan image</a>
-      <button class="theme-btn menu-btn" id="ittMenuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="ittDrawer"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
     </div>
   </div>
 </header>
@@ -79,12 +100,44 @@ try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.
     <a class="brand" href="#top"><span class="brand-mark"><img src="icons/icon-192.png" alt="" width="34" height="34" onerror="this.remove()"><b>IT</b></span><span class="brand-txt">Sheikh <span class="brand-grad">Ali</span> <em>Image to Text</em></span></a>
     <button class="drawer-x" id="ittDrawerX" type="button" aria-label="Close menu">&times;</button>
   </div>
-  <button class="cta-btn drawer-install" id="ittDrawerInstall" type="button"><i class="fa-solid fa-download" aria-hidden="true"></i> Install app</button>
-  <a class="drawer-link" href="#tool">Scanner</a>
-  <a class="drawer-link" href="#how">How it works</a>
-  <a class="drawer-link" href="#features">Features</a>
-  <a class="drawer-link" href="#faq">FAQ</a>
-  <a class="cta-btn drawer-cta" href="#tool">Scan image</a>
+  <label class="dd-side-search"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input type="search" placeholder="Search tools &amp; features" aria-label="Search tools and features"></label>
+  <div class="dd-side-rows">
+<a class="dd-side-row drawer-link" href="#top"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Home</span></a>
+<a class="dd-side-row drawer-link is-active" href="#tool"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>Scanner</span></a>
+<button class="dd-side-row" type="button" data-side-toggle aria-expanded="false" aria-controls="ddSideFeatures"><i class="fa-solid fa-star" aria-hidden="true"></i><span>Features</span><i class="fa-solid fa-chevron-right dd-chev" aria-hidden="true"></i></button>
+<div class="dd-side-sub" id="ddSideFeatures"><p class="dd-side-label">Detect &amp; scan</p>
+<a class="drawer-link" href="#tool"><i class="fa-solid fa-language" aria-hidden="true"></i><span>Auto language detect</span></a>
+<a class="drawer-link" href="#tool"><i class="fa-solid fa-paste" aria-hidden="true"></i><span>Paste screenshots</span></a>
+<p class="dd-side-label">Edit &amp; save</p>
+<a class="drawer-link" href="#tool"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><span>Edit before you copy</span></a>
+<a class="drawer-link" href="#features"><i class="fa-solid fa-file-arrow-down" aria-hidden="true"></i><span>Save as .txt</span></a>
+<p class="dd-side-label">Private &amp; free</p>
+<a class="drawer-link" href="#features"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Private by design</span></a>
+<a class="drawer-link" href="#features"><i class="fa-solid fa-infinity" aria-hidden="true"></i><span>Free for lifetime</span></a>
+</div>
+<button class="dd-side-row" type="button" data-side-toggle aria-expanded="false" aria-controls="ddSideTools"><i class="fa-solid fa-border-all" aria-hidden="true"></i><span>More Tools</span><i class="fa-solid fa-chevron-right dd-chev" aria-hidden="true"></i></button>
+<div class="dd-side-sub" id="ddSideTools"><p class="dd-side-label">Image</p>
+<a class="drawer-link" href="https://image-to-link-gen-by-ladla-sheikh.vercel.app/"><i class="fa-solid fa-link" aria-hidden="true"></i><span>Image to Link</span></a>
+<a class="drawer-link" href="https://image-compressor-by-sheikhali.vercel.app/"><i class="fa-solid fa-compress" aria-hidden="true"></i><span>Image Compressor</span></a>
+<a class="drawer-link" href="https://image-resizer-by-sheikhali.vercel.app/"><i class="fa-solid fa-expand" aria-hidden="true"></i><span>Image Resizer</span></a>
+<p class="dd-side-label">PDF</p>
+<a class="drawer-link" href="https://pdf-maker-by-sheikhali.vercel.app/"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF Maker</span></a>
+<a class="drawer-link" href="https://pdf-merge-split-by-sheikhali.vercel.app/"><i class="fa-solid fa-layer-group" aria-hidden="true"></i><span>PDF Merge & Split</span></a>
+<p class="dd-side-label">Design</p>
+<a class="drawer-link" href="https://favicon-generator-by-sheikhali.vercel.app/"><i class="fa-solid fa-icons" aria-hidden="true"></i><span>Favicon Generator</span></a>
+<a class="drawer-link" href="https://qr-code-generator-by-sheikhali.vercel.app/"><i class="fa-solid fa-qrcode" aria-hidden="true"></i><span>QR Code Generator</span></a>
+<a class="drawer-link" href="https://color-palette-gradient-by-sheikhali.vercel.app/"><i class="fa-solid fa-palette" aria-hidden="true"></i><span>Color Palette</span></a>
+<a class="drawer-link" href="https://cv-maker-by-sheikhali.vercel.app/"><i class="fa-solid fa-id-card" aria-hidden="true"></i><span>CV Maker</span></a>
+</div>
+<a class="dd-side-row drawer-link" href="#how"><i class="fa-solid fa-circle-play" aria-hidden="true"></i><span>How it works</span></a>
+<a class="dd-side-row drawer-link" href="#faq"><i class="fa-solid fa-circle-question" aria-hidden="true"></i><span>FAQ</span></a>
+<button class="dd-side-row" type="button" data-side-dark><i class="fa-solid fa-moon" aria-hidden="true"></i><span>Dark / Light</span></button>
+</div>
+  <div class="dd-side-foot">
+    <button class="cta-btn drawer-install" id="ittDrawerInstall" type="button"><i class="fa-solid fa-download" aria-hidden="true"></i> Install app</button>
+    <a class="cta-btn drawer-cta" href="#tool">Scan image</a>
+    <div class="dd-guest"><img src="dropdown-photo.jpg" alt="" width="40" height="40"><span><b>Guest</b><small>Free lifetime tools</small></span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></div>
+  </div>
 </nav>
 
 <main id="top">
