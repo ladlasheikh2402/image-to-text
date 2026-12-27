@@ -365,12 +365,12 @@ a.dd-rail-note:hover{text-decoration:none;border-color:color-mix(in srgb,var(--d
    Layout shift nahi: underline absolute hai, padding/size waisay hi.
    Brand/CTA/Dark/Install aur dropdown panel bilkul untouched. ── */
 .topnav>a,.topnav .dd-trigger{position:relative;transition:background .2s ease,color .2s ease}
-.topnav>a:hover,.topnav .dd-trigger:hover{color:var(--lime2);background:var(--lime-soft);text-decoration:none}
+.topnav>a:hover,.topnav .dd-trigger:hover{color:var(--lime2);background:transparent;text-decoration:none}
 .topnav>a::after,.topnav .dd-trigger::after{content:"";position:absolute;bottom:5px;height:2px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s ease;pointer-events:none}
 .topnav>a::after{left:12px;right:12px}
 .topnav .dd-trigger::after{left:13px;right:13px}
 .topnav>a:hover::after,.topnav>a:focus-visible::after,.topnav .dd-trigger:hover::after,.topnav .dd-trigger:focus-visible::after,.topnav .dd-trigger[aria-expanded="true"]::after{transform:scaleX(1)}
-.topnav .dd-trigger[aria-expanded="true"]{background:color-mix(in srgb,var(--lime2) 16%,transparent);color:var(--lime2);box-shadow:none}
+.topnav .dd-trigger[aria-expanded="true"]{background:transparent;color:var(--lime2);box-shadow:none}
 @media(max-width:1180px){.topnav>a::after,.topnav .dd-trigger::after{left:9px;right:9px}}
 @media(prefers-reduced-motion:reduce){.topnav>a,.topnav .dd-trigger,.topnav>a::after,.topnav .dd-trigger::after{transition:none}}
 /* Dropdown arrow baqi webs jitna darmiyana (Sheikh Sab): baqi webs mein SVG
@@ -380,3 +380,21 @@ a.dd-rail-note:hover{text-decoration:none;border-color:color-mix(in srgb,var(--d
 .topnav .dd-trigger i{font-size:12px}
 .dd-rail-row .dd-chev,.dd-rail-btn .dd-chev{font-size:14px}
 .dd-pic-arrow{font-size:16px}
+
+/* Sidebar accordion fix 2026-12-27 (Sheikh Sab): How/FAQ accordion,
+   More Tools baad mein, foot bottom fixed, no-result row. */
+.drawer{overflow:hidden}
+.drawer-head,.dd-side-search{flex:none}
+.dd-side-rows{flex:1 1 auto;scrollbar-width:none}
+.dd-side-rows::-webkit-scrollbar{width:0;height:0}
+.dd-side-foot{flex:none}
+.dd-side-sub a{align-items:flex-start}
+.dd-side-sub a i{margin-top:2px}
+.dd-side-sub a span{flex:1;min-width:0}
+.dd-side-sub a b{display:block;font-weight:600;line-height:1.3}
+.dd-side-sub a small{display:block;font-size:12px;font-weight:400;opacity:.68;line-height:1.35;margin-top:1px}
+.dd-side-noresult{padding:16px 14px;border-radius:14px;background:color-mix(in srgb,var(--dd-primary) 10%,transparent);font-size:14px;font-weight:600;text-align:center}
+
+/* header-bg-remove 2026-12-27 (Sheikh Sab): header active+hover sirf underline + theme text colour, bg nahi. Sidebar bg untouched. */
+.topnav>a:hover,.topnav>a:focus-visible,.topnav>a.active,.topnav>a.is-active,.topnav .dd-trigger:hover,.topnav .dd-trigger:focus-visible,.topnav .dd-trigger.active,.topnav .dd-trigger.is-active,.topnav .dd-trigger[aria-expanded="true"]{color:var(--lime2);background:transparent;background-color:transparent;box-shadow:none;text-decoration:none}
+.topnav>a.active::after,.topnav>a.is-active::after,.topnav .dd-trigger.active::after,.topnav .dd-trigger.is-active::after{transform:scaleX(1)}
