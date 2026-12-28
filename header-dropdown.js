@@ -222,3 +222,168 @@
     new MutationObserver(sync).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
   }
 })();
+
+/* Header active/hover + pinned dropdown 2026-12-28 (Sheikh Sab):
+   load par koi active nahi; direct option click par wahi active (aik waqt
+   aik); scroll kar ke section par land honay par scrollspy active (initial
+   load par nahi); dropdown trigger CLICK se pinned open/active — mouse
+   side (mouseleave) se band nahi hota. Hover-open mouseleave par band.
+   Pinned band: dobara click, doosra dropdown, direct click, bahir click,
+   Esc. Sidebar bilkul untouched. */
+(function(){
+  "use strict";
+  var nav=document.querySelector(".topnav"); if(!nav) return;
+  var items=[].slice.call(nav.querySelectorAll(":scope > a, :scope > .dd-trigger, :scope > .dd-wrap > .dd-trigger"));
+  if(!items.length) return;
+  var triggers=items.filter(function(el){return el.classList.contains("dd-trigger");});
+  function panelFor(t){return document.getElementById(t.getAttribute("aria-controls"));}
+  function wrapFor(t){return t.closest ? t.closest(".dd-wrap") : null;}
+  var pinned=null, clickLock=false, lockArmed=false, armTimer=null;
+  function setActive(el){
+    items.forEach(function(x){
+      x.classList.toggle("active",x===el);
+      x.classList.remove("is-active");
+    });
+  }
+  function activeEl(){
+    for(var i=0;i<items.length;i++) if(items[i].classList.contains("active")) return items[i];
+    return null;
+  }
+  /* Load par default/hardcoded active khatam — koi active nahi */
+  setActive(null);
+  /* Section map: direct href + dropdown trigger ke section jahan hai */
+  var map=[];
+  items.forEach(function(el){
+    var id=null;
+    if(el.tagName==="A"){
+      var h=el.getAttribute("href")||"";
+      if(h.charAt(0)==="#") id=h.slice(1);
+    }else{
+      var t=el.textContent.trim().toLowerCase();
+      if(t.indexOf("feature")>-1) id="features";
+      else if(t.indexOf("how")>-1) id="how";
+      else if(t.indexOf("faq")>-1) id="faq";
+      else if(t.indexOf("custom")>-1) id="customise";
+    }
+    var sec=id&&document.getElementById(id);
+    if(sec) map.push({el:el,sec:sec});
+  });
+  function itemForHash(hash){
+    if(!hash||hash.charAt(0)!=="#") return null;
+    var id=hash.slice(1);
+    for(var i=0;i<map.length;i++) if(map[i].sec.id===id) return map[i].el;
+    return null;
+  }
+  function spy(){
+    if(!map.length) return;
+    var y=window.scrollY||window.pageYOffset||0, probe=y+140, current=null;
+    var sorted=map.slice().sort(function(a,b){
+      return (a.sec.getBoundingClientRect().top+y)-(b.sec.getBoundingClientRect().top+y);
+    });
+    sorted.forEach(function(m){
+      if(m.sec.getBoundingClientRect().top+y<=probe) current=m.el;
+    });
+    var doc=document.documentElement;
+    if(y+window.innerHeight>=doc.scrollHeight-2) current=sorted[sorted.length-1].el;
+    setActive(current);
+  }
+  function armLockLater(ms){
+    clearTimeout(armTimer);
+    armTimer=setTimeout(function(){lockArmed=true;},ms);
+  }
+  function lockForClick(){
+    clickLock=true; lockArmed=false; armLockLater(900);
+  }
+  function clearPinnedActive(){
+    if(pinned&&activeEl()===pinned) setActive(null);
+    pinned=null;
+  }
+  document.addEventListener("click",function(e){
+    var trigger=e.target.closest ? e.target.closest(".topnav .dd-trigger") : null;
+    if(trigger&&triggers.indexOf(trigger)>-1){
+      clickLock=false; lockArmed=false; clearTimeout(armTimer);
+      if(pinned===trigger){
+        /* Dobara click: pinned band (existing handler band karta hai) */
+        pinned=null; setActive(null);
+        return;
+      }
+      var wasOpen=trigger.getAttribute("aria-expanded")==="true";
+      if(wasOpen){
+        /* Hover-open ko click se pin karo. Wrap wali webs mein existing
+           click toggle band kar deta, is liye wahan click roko; baghair
+           wrap wali webs mein existing handler hover ko pinned banata hai. */
+        var w=wrapFor(trigger);
+        if(w){
+          e.preventDefault(); e.stopPropagation();
+          w.dispatchEvent(new PointerEvent("pointerenter",{bubbles:false,pointerType:"mouse"}));
+        }else{
+          trigger.dispatchEvent(new MouseEvent("mouseenter",{bubbles:false}));
+        }
+      }
+      pinned=trigger; setActive(trigger);
+      return;
+    }
+    var direct=e.target.closest ? e.target.closest(".topnav > a") : null;
+    if(direct&&items.indexOf(direct)>-1){
+      /* Direct click: wahi active, pinned dropdown band (existing) */
+      pinned=null; setActive(direct); lockForClick();
+      return;
+    }
+    var panelLink=e.target.closest ? e.target.closest(".dd-panel a") : null;
+    if(panelLink){
+      /* Panel item click: dropdown band, landing section wala option active */
+      var mapped=itemForHash(panelLink.getAttribute("href")||"");
+      pinned=null;
+      if(mapped){ setActive(mapped); lockForClick(); }
+      else { clickLock=false; if(activeEl()&&triggers.indexOf(activeEl())>-1) setActive(null); }
+      return;
+    }
+    if(pinned){
+      var panel=panelFor(pinned);
+      if(panel&&panel.contains(e.target)) return; /* rail/category click: pinned khula rahe */
+      /* Bahir click: pinned band (existing handler), active khatam */
+      clearPinnedActive(); clickLock=false;
+    }
+  },true);
+  function onEnter(e){
+    if(!pinned) return;
+    var panel=panelFor(pinned), wrap=wrapFor(pinned);
+    if(e.target===pinned||e.target===panel||(wrap&&e.target===wrap)){
+      /* Pinned par dobara hover: hover-open mein downgrade na ho */
+      e.stopPropagation();
+      return;
+    }
+    var other=e.target.closest ? e.target.closest(".topnav .dd-trigger") : null;
+    var otherWrap=e.target.classList&&e.target.classList.contains("dd-wrap")?e.target:null;
+    if((other&&other!==pinned)||(otherWrap&&otherWrap!==wrap)){
+      /* Doosra dropdown hover: pinned band, naya sirf hover-open (active nahi) */
+      clearPinnedActive();
+    }
+  }
+  function onLeave(e){
+    if(!pinned) return;
+    var panel=panelFor(pinned), wrap=wrapFor(pinned);
+    if(e.target===pinned||e.target===panel||(wrap&&e.target===wrap)){
+      /* Pinned: mouse side honay se band nahi hota */
+      e.stopPropagation();
+    }
+  }
+  document.addEventListener("mouseenter",onEnter,true);
+  document.addEventListener("pointerenter",onEnter,true);
+  document.addEventListener("mouseleave",onLeave,true);
+  document.addEventListener("pointerleave",onLeave,true);
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&pinned){ clearPinnedActive(); clickLock=false; }
+  },true);
+  window.addEventListener("scroll",function(){
+    if(pinned) return; /* pinned active scroll par bhi wahi rahe */
+    if(clickLock){
+      if(!lockArmed){ armLockLater(250); return; }
+      clickLock=false; lockArmed=false;
+    }
+    spy();
+  },{passive:true});
+  window.addEventListener("resize",function(){
+    if(window.innerWidth<=900&&pinned) clearPinnedActive();
+  });
+})();

@@ -398,3 +398,16 @@ a.dd-rail-note:hover{text-decoration:none;border-color:color-mix(in srgb,var(--d
 /* header-bg-remove 2026-12-27 (Sheikh Sab): header active+hover sirf underline + theme text colour, bg nahi. Sidebar bg untouched. */
 .topnav>a:hover,.topnav>a:focus-visible,.topnav>a.active,.topnav>a.is-active,.topnav .dd-trigger:hover,.topnav .dd-trigger:focus-visible,.topnav .dd-trigger.active,.topnav .dd-trigger.is-active,.topnav .dd-trigger[aria-expanded="true"]{color:var(--lime2);background:transparent;background-color:transparent;box-shadow:none;text-decoration:none}
 .topnav>a.active::after,.topnav>a.is-active::after,.topnav .dd-trigger.active::after,.topnav .dd-trigger.is-active::after{transform:scaleX(1)}
+
+/* header-active-hover 2026-12-28 (Sheikh Sab): default nav text gray waisa hi;
+   hover text+underline light mein FULL BLACK #000, dark/night mein FULL
+   WHITE #fff; active text+underline primary theme colour; hover/active/
+   open bg transparent. Hover-open dropdown trigger active nahi (mouse panel
+   mein jaye to default gray), click-pinned trigger active primary.
+   Sidebar bg/design bilkul untouched. */
+.topnav>a.active,.topnav .dd-trigger.active{color:var(--lime2);background:transparent;background-color:transparent;box-shadow:none;text-decoration:none}
+.topnav>a.active::after,.topnav .dd-trigger.active::after{transform:scaleX(1);background:currentColor}
+.topnav .dd-trigger[aria-expanded="true"]:not(.active):not(:hover):not(:focus-visible){color:inherit;background:transparent;background-color:transparent;box-shadow:none}
+.topnav>a:hover,.topnav>a:focus-visible,.topnav .dd-trigger:hover,.topnav .dd-trigger:focus-visible{color:#000;background:transparent;background-color:transparent;box-shadow:none;text-decoration:none}
+html[data-theme="dark"] .topnav>a:hover,html[data-theme="dark"] .topnav>a:focus-visible,html[data-theme="dark"] .topnav .dd-trigger:hover,html[data-theme="dark"] .topnav .dd-trigger:focus-visible{color:#fff;background:transparent;background-color:transparent;box-shadow:none;text-decoration:none}
+.topnav>a:hover::after,.topnav>a:focus-visible::after,.topnav .dd-trigger:hover::after,.topnav .dd-trigger:focus-visible::after,.topnav .dd-trigger[aria-expanded="true"]::after{transform:scaleX(1);background:currentColor}
