@@ -130,11 +130,13 @@
     btn.addEventListener("click",function(){
       var willOpen=btn.getAttribute("aria-expanded")!=="true";
       toggles.forEach(function(o){ setOpen(o,o===btn&&willOpen); });
-      if(willOpen&&rows){
-        requestAnimationFrame(function(){
-          var top=btn.getBoundingClientRect().top-rows.getBoundingClientRect().top+rows.scrollTop-4;
-          rows.scrollTop=Math.max(0,top); /* scroll reset: khula accordion upar se */
-        });
+      if(rows){
+        /* Switch par scroll default par wapas (baqi webs wala hisaab):
+           pehla main button aur naya khula wala dono apni default
+           jagah par nazar ayen, pehla screen se bahir na jaye. */
+        var resetSideScroll=function(){rows.scrollTop=0;};
+        resetSideScroll();
+        requestAnimationFrame(resetSideScroll);
       }
     });
   });
