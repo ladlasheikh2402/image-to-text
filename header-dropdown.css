@@ -411,3 +411,6 @@ a.dd-rail-note:hover{text-decoration:none;border-color:color-mix(in srgb,var(--d
 .topnav>a:hover,.topnav>a:focus-visible,.topnav .dd-trigger:hover,.topnav .dd-trigger:focus-visible{color:#000;background:transparent;background-color:transparent;box-shadow:none;text-decoration:none}
 html[data-theme="dark"] .topnav>a:hover,html[data-theme="dark"] .topnav>a:focus-visible,html[data-theme="dark"] .topnav .dd-trigger:hover,html[data-theme="dark"] .topnav .dd-trigger:focus-visible{color:#fff;background:transparent;background-color:transparent;box-shadow:none;text-decoration:none}
 .topnav>a:hover::after,.topnav>a:focus-visible::after,.topnav .dd-trigger:hover::after,.topnav .dd-trigger:focus-visible::after,.topnav .dd-trigger[aria-expanded="true"]::after{transform:scaleX(1);background:currentColor}
+
+/* Hover underline primary (2026-12-28, Sheikh Sab): text hover waisa hi, underline primary. */
+.topnav>a:hover::after,.topnav>a:focus-visible::after,.topnav .dd-trigger:hover::after,.topnav .dd-trigger:focus-visible::after{transform:scaleX(1);background:var(--dd-primary)}
