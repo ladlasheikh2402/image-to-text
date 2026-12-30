@@ -50,6 +50,50 @@ try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Image to Text by Sheikh Ali Ahmad (Ladla Sheikh)","url":"https://image-to-text-by-sheikhali.vercel.app/","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Sheikh Ali Ahmad","alternateName":"Ladla Sheikh","url":"https://ladla-sheikh.vercel.app/"},"featureList":["Extract editable text from images, screenshots and photos","English, Urdu and Arabic OCR","Upload, drag and drop, or paste an image","Copy text or download as a .txt file","Word and character count","100% in your browser, nothing uploaded"]}</script>
 </head>
 <body>
+<!-- Skeleton loading (30 Dec 2026): slow load par page ka dhacha, tez load par flash nahi -->
+<style id="ls-skel-css">
+#ls-skel{position:fixed;inset:0;z-index:9980;background:#fff;overflow:hidden;pointer-events:none;opacity:0;animation:lsSkelIn .3s ease .35s forwards;font-family:system-ui,sans-serif}
+#ls-skel.ls-dark{background:#000}
+#ls-skel.ls-navy{background:#001133}
+#ls-skel .bar{height:3px;background:linear-gradient(90deg,#4F46E5,#A3E635,#4F46E5);background-size:200% 100%;animation:lsBar 1.2s linear infinite}
+@keyframes lsBar{to{background-position:-200% 0}}
+@keyframes lsSkelIn{to{opacity:1}}
+#ls-skel .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+#ls-skel .hd{display:flex;align-items:center;gap:14px;padding:18px 0}
+#ls-skel .b{position:relative;overflow:hidden;background:#e8e8ee;border-radius:12px}
+#ls-skel.ls-dark .b{background:#1a1a1a}
+#ls-skel.ls-navy .b{background:#16264d}
+#ls-skel .b::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-100%);animation:lsShim 1.4s ease-in-out infinite}
+#ls-skel.ls-dark .b::after,#ls-skel.ls-navy .b::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.14) 50%,transparent 70%)}
+@keyframes lsShim{to{transform:translateX(100%)}}
+#ls-skel .logo{flex:none;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#4F46E5,#A3E635)}
+#ls-skel .nm{width:130px;height:16px}
+#ls-skel .nav{margin-left:auto;display:flex;gap:10px;overflow:hidden}
+#ls-skel .pill{flex:none;width:84px;height:34px;border-radius:999px}
+#ls-skel .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;padding:44px 0 30px;align-items:center}
+#ls-skel .badge{width:170px;height:30px;border-radius:999px;margin-bottom:20px}
+#ls-skel .h1{height:46px;margin-bottom:14px}
+#ls-skel .h1.tint{background:linear-gradient(90deg,#4F46E555,#A3E63555)}
+#ls-skel .sub{height:16px;margin-bottom:10px}
+#ls-skel .cta{display:flex;gap:12px;margin-top:24px}
+#ls-skel .btn{width:160px;height:48px;border-radius:999px;background:linear-gradient(90deg,#4F46E5,#A3E635)}
+#ls-skel .btn2{width:140px;height:48px;border-radius:999px}
+#ls-skel .card{height:340px;border-radius:28px}
+#ls-skel .tool{border:2px dashed #4F46E566;border-radius:28px;padding:34px;display:flex;flex-direction:column;align-items:center;gap:16px;margin:10px 0 30px}
+#ls-skel .circ{width:72px;height:72px;border-radius:50%}
+#ls-skel .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+#ls-skel .mini{height:150px;border-radius:24px}
+@media(max-width:760px){#ls-skel .nav .pill:nth-child(n+3){display:none}#ls-skel .hero{grid-template-columns:1fr;padding-top:28px}#ls-skel .card{height:220px}#ls-skel .cards{grid-template-columns:1fr}#ls-skel .mini:nth-child(n+2){display:none}#ls-skel .h1{height:36px}}
+@media(prefers-reduced-motion:reduce){#ls-skel .b::after,#ls-skel .bar{animation:none}}
+</style>
+<div id="ls-skel" aria-hidden="true"><div class="bar"></div><div class="wrap">
+<div class="hd"><div class="logo"></div><div class="b nm"></div><div class="nav"><div class="b pill"></div><div class="b pill"></div><div class="b pill"></div><div class="b pill"></div></div></div>
+<div class="hero"><div><div class="b badge"></div><div class="b h1" style="width:92%"></div><div class="b h1 tint" style="width:68%"></div><div class="b sub" style="width:88%"></div><div class="b sub" style="width:64%"></div><div class="cta"><div class="btn"></div><div class="btn2 b"></div></div></div><div class="b card"></div></div>
+<div class="tool"><div class="b circ"></div><div class="b sub" style="width:min(320px,80%)"></div><div class="btn"></div></div>
+<div class="cards"><div class="b mini"></div><div class="b mini"></div><div class="b mini"></div></div>
+</div></div>
+<script>(function(){var s=document.getElementById('ls-skel');if(!s)return;if((function(){try{var t=localStorage.getItem('itt_theme')||'';if(/dark|night/i.test(t))return true;if(/light/i.test(t))return false;}catch(e){}var h=document.documentElement;if(h.classList.contains('dark')||h.dataset.theme==='dark')return true;return window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;})())s.classList.add('ls-dark');var done=false;function hide(){if(done)return;done=true;s.style.transition='opacity .35s ease';s.style.opacity='0';setTimeout(function(){s.remove();var c=document.getElementById('ls-skel-css');if(c)c.remove();},400);}if(document.readyState==='complete')hide();else{window.addEventListener('load',hide);setTimeout(hide,4000);}})();</script>
+
 <div class="scroll-bar" id="scrollBar"></div>
 <a class="skip" href="#tool">Skip to the scanner</a>
 
