@@ -440,11 +440,3 @@ html[data-theme="dark"] .topnav .dd-trigger:not(.active):not(.is-active):focus-v
 .topnav>a.active::after,.topnav>a.is-active::after,
 .topnav .dd-trigger.active::after,.topnav .dd-trigger.is-active::after,
 .topnav .dd-trigger[aria-expanded="true"]::after{background:var(--dd-primary)!important;transform:scaleX(1)}
-
-/* Hover-out = hover-in se pehle wala style (2026-12-30, Sheikh Sab):
-   hover-open dropdown par hover out karte hi text gray, underline
-   band, arrow seedha. Pehle se active primary hi rehta hai. */
-.topnav .dd-trigger[aria-expanded="true"]:not(.active):not(.is-active):not(:hover):not(:focus-visible)::after{
-  transform:scaleX(0)!important}
-.topnav .dd-trigger[aria-expanded="true"]:not(.active):not(.is-active):not(:hover):not(:focus-visible) .dd-chev{
-  transform:none}
