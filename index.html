@@ -418,7 +418,7 @@ try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.
   </div>
   <div class="foot-base">
     <div class="foot-base-in">
-      <span>© 2026 Image to Text by Sheikh Ali. All rights reserved.</span>
+      <span>© <span class="auto-year">2026</span> Image to Text by Sheikh Ali. All rights reserved.</span>
       <span>Made with ❤️ and Passion 😎</span>
     </div>
   </div>
@@ -458,5 +458,5 @@ try{var t=localStorage.getItem('itt_theme');if(t==='dark'||t==='light')document.
 <script src="tesseract/tesseract.min.js"></script>
 <script src="nastaliq/nastaliq.js"></script>
 <script src="app.js"></script>
-</body>
+<script>document.querySelectorAll(".auto-year").forEach(function(e){e.textContent=new Date().getFullYear();});</script></body>
 </html>
