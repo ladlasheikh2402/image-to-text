@@ -1188,3 +1188,18 @@ html[data-theme="dark"] .tr-dd-search i{color:#A5B4FC}
   .tr-dd-panel{width:min(340px,calc(100vw - 24px))}
 }
 @media(prefers-reduced-motion:reduce){.tr-dd-panel{animation:none}.tr-dd-chev{transition:none}}
+
+/* Kamiyan fix 31 Dec: badge bara + footer tap 44px mobile */
+/* Kamiyan fix 31 Dec: See how it works pill button */
+.hero-link{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border:1.5px solid rgba(20,40,60,.22);border-radius:999px;background:rgba(255,255,255,.75);font-weight:700;text-decoration:none}
+.hero-link::after{display:none}
+html[data-theme="dark"] .hero-link{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.28)}
+
+@media(max-width:640px){
+ .eyebrow{font-size:14px!important;letter-spacing:.04em!important;padding:10px 14px!important;line-height:1.4!important}
+}
+
+@media(max-width:640px){
+ .foot-grid>div>a:not(.brand):not(.logo),.foot-grid>div>span:not(.contact-row){min-height:44px;display:flex;align-items:center;margin-bottom:2px;padding:5px 0;white-space:normal}
+ .foot .soc a{width:44px;height:44px}
+}
