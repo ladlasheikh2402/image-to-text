@@ -1,5 +1,5 @@
 /* Image to Text by Sheikh Ali — service worker (cache-first, same-origin only). */
-const CACHE_NAME = 'image-to-text-v52';
+const CACHE_NAME = 'image-to-text-v53';
 /* Scanner engine + language packs + Nastaliq model (~34MB) ka alag
    cache: tool update honay par ye delete nahi hota, warna har update
    ke baad pehli scan phir slow (model dobara download). */
@@ -7,6 +7,7 @@ const TESS_CACHE = 'image-to-text-tesseract-v1';
 const PRECACHE = [
   './',
   'index.html',
+  '404.html',
   'header-dropdown.css',
   'header-dropdown.js',
   'styles.css',

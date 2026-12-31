@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>404 — Page nahi mila | Image to Text</title>
+<meta name="robots" content="noindex">
+<script>try{if(localStorage.getItem('itt_theme')==='dark')document.documentElement.dataset.theme='dark';}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:ital,wght@0,400;0,600;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--z:#4F46E5;--deep:#3730A3;--a2:#06B6D4;--bg:#EEF2FF;
+--ink:#16181d;--mut:#4b5263;--line:rgba(22,24,29,.14);
+--panel:rgba(255,255,255,.72);--panel-line:rgba(255,255,255,.85);
+--shadow:0 30px 80px -28px rgba(22,24,29,.28),0 8px 28px -12px rgba(22,24,29,.14);
+--dot:rgba(22,24,29,.13)}
+html[data-theme="dark"]{--bg:#000000;--ink:#f5f5f7;--mut:#c2c7d4;
+--line:rgba(255,255,255,.22);--panel:rgba(18,18,18,.78);--panel-line:rgba(255,255,255,.14);
+--shadow:0 30px 80px -24px rgba(0,0,0,.9);--dot:rgba(255,255,255,.16)}}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Space Grotesk',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;overflow-x:hidden;
+position:relative;isolation:isolate}
+/* premium bg: theme aurora + dot grid, soft, clutter nahi */
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+background:
+ radial-gradient(720px 460px at 18% -8%,color-mix(in srgb,var(--z) 23%,transparent),transparent 65%),
+ radial-gradient(680px 440px at 88% 8%,color-mix(in srgb,var(--a2) 18%,transparent),transparent 65%),
+ radial-gradient(760px 520px at 50% 112%,color-mix(in srgb,var(--z) 15%,transparent),transparent 68%),
+ linear-gradient(180deg,transparent,color-mix(in srgb,var(--z) 7%,transparent))}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+background-image:radial-gradient(var(--dot) 1.1px,transparent 1.2px);
+background-size:26px 26px;
+-webkit-mask-image:radial-gradient(ellipse 72% 62% at 50% 46%,#000 30%,transparent 78%);
+mask-image:radial-gradient(ellipse 72% 62% at 50% 46%,#000 30%,transparent 78%)}
+a,button{font-family:inherit}
+:focus-visible{outline:3px solid var(--z);outline-offset:3px;border-radius:8px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;
+padding:16px clamp(20px,5vw,52px)}
+.brand{display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:700;
+letter-spacing:-.01em;color:var(--ink);text-decoration:none;min-height:44px}
+.brand i{width:11px;height:11px;border-radius:50%;flex:none;
+background:linear-gradient(135deg,var(--z),var(--a2));
+box-shadow:0 0 0 5px color-mix(in srgb,var(--z) 18%,transparent)}
+.home{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;
+font-size:14.5px;font-weight:600;color:var(--ink);text-decoration:none;
+background:var(--panel);border:1px solid var(--panel-line);backdrop-filter:blur(10px)}
+.home:hover{border-color:var(--z);color:var(--deep)}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:10px 20px 18px;text-align:center}
+.panel{position:relative;max-width:700px;width:100%;padding:clamp(28px,4.5vw,44px) clamp(22px,6vw,64px) clamp(32px,4.5vw,44px);
+background:var(--panel);border:1px solid var(--panel-line);border-radius:34px;
+box-shadow:var(--shadow);backdrop-filter:blur(16px) saturate(1.25);overflow:hidden}
+.panel::before{content:"";position:absolute;inset:0 0 auto;height:1px;
+background:linear-gradient(90deg,transparent,var(--z),var(--a2),transparent);opacity:.75}
+.panel::after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;
+right:-150px;top:-170px;background:radial-gradient(circle,color-mix(in srgb,var(--z) 30%,transparent),transparent 68%);
+pointer-events:none}
+.eyebrow{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;
+padding:7px 15px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.14em;
+text-transform:uppercase;color:var(--deep);
+background:color-mix(in srgb,var(--z) 13%,transparent);
+border:1px solid color-mix(in srgb,var(--z) 32%,transparent)}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--z)}
+.num{position:relative;z-index:1;margin-top:14px;font-size:clamp(128px,20vw,204px);font-weight:800;
+line-height:1.02;letter-spacing:-.035em;display:flex;justify-content:center;overflow:visible;
+filter:drop-shadow(0 22px 30px color-mix(in srgb,var(--z) 24%,transparent))}
+.num>span{display:inline-block;padding:.03em .055em;margin:-.03em -.012em}
+.num .o{color:color-mix(in srgb,var(--ink) 17%,transparent)}
+.num .z{transform:skewX(-7deg);background:linear-gradient(120deg,var(--deep),var(--z) 48%,var(--a2));
+-webkit-background-clip:text;background-clip:text;color:transparent}
+.num .s{color:var(--ink)}
+h1{position:relative;z-index:1;font-size:clamp(31px,5vw,44px);font-weight:800;
+letter-spacing:-.025em;line-height:1.16;margin-top:20px}
+h1 em{font-style:italic;padding-right:.09em;margin-right:-.09em;
+background:linear-gradient(100deg,var(--deep),var(--z) 55%,var(--a2));
+-webkit-background-clip:text;background-clip:text;color:transparent}
+p{position:relative;z-index:1;color:var(--mut);font-size:16.5px;line-height:1.65;
+max-width:500px;margin:13px auto 0}
+.cta{position:relative;z-index:1;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+min-height:55px;padding:0 31px;border-radius:999px;font-size:15.5px;font-weight:700;
+text-decoration:none;cursor:pointer;overflow:hidden;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-p{background:linear-gradient(120deg,var(--deep),var(--z) 58%,var(--a2));color:#fff;border:1.5px solid transparent;
+box-shadow:0 16px 34px -12px color-mix(in srgb,var(--z) 72%,transparent)}
+.btn-p::after{content:"";position:absolute;inset:0;
+background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);
+transform:translateX(-120%);transition:transform .55s}
+.btn-p:hover::after{transform:translateX(120%)}
+.btn-s{background:color-mix(in srgb,var(--panel) 72%,transparent);color:var(--ink);border:1.5px solid var(--line)}
+.btn-s:hover{border-color:var(--z)}
+footer{text-align:center;padding:12px 20px 20px;font-size:13.5px;color:var(--mut)}
+body.main{--ink:#ffffff;--mut:#d3dcf5;--line:rgba(255,255,255,.3);
+--panel:rgba(8,22,58,.66);--panel-line:rgba(255,255,255,.2);--dot:rgba(255,255,255,.18);
+--shadow:0 34px 90px -28px rgba(0,0,0,.75)}
+body.main .eyebrow{color:#ffd3e4}
+body.main .home:hover{color:#fff}
+html[data-theme="dark"] .eyebrow{color:color-mix(in srgb,var(--z) 55%,#ffffff)}html[data-theme="dark"] body.main{--bg:#000000;--mut:#c2c7d4;
+--panel:rgba(18,18,18,.8);--panel-line:rgba(255,255,255,.14)}
+@media(max-width:600px){
+ header{padding:12px 18px}
+ .brand{font-size:15.5px}
+ .home{padding:0 14px;font-size:14px}
+ main{padding:8px 16px 14px}
+ .panel{border-radius:28px;padding:30px 20px 34px}
+ .num{font-size:clamp(116px,35vw,148px)}
+ h1{margin-top:16px}
+ p{font-size:15.5px}
+ .cta{margin-top:27px;flex-direction:column;align-items:center}
+ .btn{min-height:53px;padding:0 26px;min-width:252px}
+}
+@media (prefers-reduced-motion:reduce){.btn,.btn-p::after{transition:none}.btn:hover{transform:none}}
+</style>
+</head>
+<body class="image-to-text">
+<header>
+  <a class="brand" href="/"><i aria-hidden="true"></i>Image to Text</a>
+  <a class="home" href="/">Home</a>
+</header>
+<main>
+  <div class="panel">
+    <span class="eyebrow"><i aria-hidden="true"></i>Error 404</span>
+    <div class="num" aria-label="404"><span class="o">4</span><span class="z">0</span><span class="s">4</span></div>
+    <h1>Ye page <em>nahi mila</em></h1>
+    <p>Link ghalat ho sakta hai, ya ye page ab yahan nahi hai.</p>
+    <div class="cta">
+      <a class="btn btn-p" href="/">Home par jayein
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <button class="btn btn-s" type="button" onclick="history.back()">Pichla page</button>
+    </div>
+  </div>
+</main>
+<footer>&copy; <span id="yr">2026</span> Sheikh Ali</footer>
+<script>document.getElementById('yr').textContent=new Date().getFullYear();</script>
+</body>
+</html>
